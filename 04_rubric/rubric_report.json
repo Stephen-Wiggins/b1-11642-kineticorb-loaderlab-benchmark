@@ -58,7 +58,7 @@
     {
       "id": "V-12",
       "status": "PASS",
-      "detail": "hdr=17.86:1, body=17.9:1"
+      "detail": "hdr=17.86:1, body=17.95:1"
     },
     {
       "id": "V-10",
@@ -68,12 +68,12 @@
     {
       "id": "F-14",
       "status": "PASS",
-      "detail": "cx:552.13->759.33->720.74->506.57, exact=true"
+      "detail": "cx:569.51->689.8->660.47->537.78, exact=true"
     },
     {
       "id": "F-13",
       "status": "PASS",
-      "detail": "s203442=759.33, s108=757.14, bg=rgb(18, 12, 24)"
+      "detail": "s203442=689.8, s108=686.5, bg=rgb(18, 12, 24)"
     },
     {
       "id": "Q-05",
@@ -118,12 +118,12 @@
     {
       "id": "F-06",
       "status": "PASS",
-      "detail": "hs1=SVG Gooey Filter · feGaussianBlur + feColorMatrix（±25% 安全区域防 SwiftShader 截断）"
+      "detail": "hs1=SVG Gooey Filter · feGaussianBlur + feColorMatrix（±25% 安全边界，实时捕捉卫星液桥融合）"
     },
     {
       "id": "F-07",
       "status": "PASS",
-      "detail": "hs2=Progress Ring · R=168 周长映射 stroke-dashoffset（50% 严格等于半圆周长）"
+      "detail": "hs2=Progress Ring · R=168 精确周长映射 stroke-dashoffset（50% 严格等于半圆周长 C/2）"
     },
     {
       "id": "F-08",
@@ -158,7 +158,7 @@
     {
       "id": "Q-07",
       "status": "PASS",
-      "detail": "bytes=96936, exact=true"
+      "detail": "bytes=16477, exact=true"
     },
     {
       "id": "V-06",

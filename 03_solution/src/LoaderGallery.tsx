@@ -47,7 +47,7 @@ declare global {
 }
 
 const LAYER_META: Array<{ id: LayerKey; label: string }> = [
-  { id: "field", label: "Astrolabe" },
+  { id: "field", label: "Field" },
   { id: "gooey-orbits", label: "Ferrofluid" },
   { id: "progress-hud", label: "Dial" },
 ];
@@ -56,16 +56,16 @@ const HOTSPOTS = [
   {
     id: "hs1",
     x: 56,
-    y: 636,
+    y: 652,
     label: "GOOEY",
-    text: "SVG Gooey Filter · feGaussianBlur + feColorMatrix（±25% 安全区域防 SwiftShader 截断）",
+    text: "SVG Gooey Filter · feGaussianBlur + feColorMatrix（±25% 安全边界，实时捕捉卫星液桥融合）",
   },
   {
     id: "hs2",
-    x: 1076,
-    y: 636,
+    x: 1054,
+    y: 652,
     label: "ARC",
-    text: "Progress Ring · R=168 周长映射 stroke-dashoffset（50% 严格等于半圆周长）",
+    text: "Progress Ring · R=168 精确周长映射 stroke-dashoffset（50% 严格等于半圆周长 C/2）",
   },
 ] as const;
 
@@ -139,75 +139,37 @@ export const LoaderGallery: React.FC = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const effectiveT = reducedMotion ? 0 : t;
-    const prog = effectiveT / DURATION_SEC;
 
-    // 1. Deep multi-stop atmospheric sky gradient
-    const sky = ctx.createLinearGradient(0, 0, 0, STAGE_HEIGHT);
-    sky.addColorStop(0, theme.skyTop);
-    sky.addColorStop(0.55, theme.skyMid);
+    // 1. Clean deep optical studio backdrop vignette (no visual noise)
+    const sky = ctx.createRadialGradient(STAGE_CX, STAGE_CY, 40, STAGE_CX, STAGE_CY, 680);
+    sky.addColorStop(0, theme.skyMid);
+    sky.addColorStop(0.55, theme.skyTop);
     sky.addColorStop(1, theme.skyBottom);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
 
-    // 2. Solar core radial flare bloom + subtle horizon halo
-    const bloom = ctx.createRadialGradient(STAGE_CX, STAGE_CY + 30, 12, STAGE_CX, STAGE_CY + 30, 560);
-    bloom.addColorStop(0, `${theme.accentLight}44`);
-    bloom.addColorStop(0.28, `${theme.accent}24`);
-    bloom.addColorStop(0.62, `${theme.secondary}14`);
+    // 2. Soft caustic ambient well centered behind the ferrofluid sphere
+    const pulseShift = reducedMotion ? 0 : Math.sin(effectiveT * 1.6) * 8;
+    const bloom = ctx.createRadialGradient(STAGE_CX, STAGE_CY, 18, STAGE_CX, STAGE_CY, 320 + pulseShift);
+    bloom.addColorStop(0, `${theme.accentLight}2E`);
+    bloom.addColorStop(0.32, `${theme.accent}1A`);
+    bloom.addColorStop(0.68, `${theme.secondary}0E`);
     bloom.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = bloom;
     ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
 
-    // 3. Atmospheric upper wind / cirrus light streaks (Codex-style velocity planes)
-    for (let i = 0; i < 64; i += 1) {
-      const u1 = seededUnit(seed + 11, i);
-      const u2 = seededUnit(seed + 37, i);
-      const sx = u1 * STAGE_WIDTH + Math.sin(effectiveT * 0.4 + i) * 32;
-      const sy = 42 + u2 * 390;
-      const sw = 36 + u1 * 180;
-      const streak = ctx.createLinearGradient(sx - sw, 0, sx + sw, 0);
-      streak.addColorStop(0, "rgba(255,255,255,0)");
-      streak.addColorStop(0.5, `${theme.ink}22`);
-      streak.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = streak;
-      ctx.fillRect(sx - sw, sy, sw * 2, 1.1);
-    }
-
-    // 4. 7-layer atmospheric mountain silhouette horizon ridges at bottom
-    for (let k = 0; k < 7; k += 1) {
-      const base = 472 + k * 34;
-      const ridge = ctx.createLinearGradient(0, base - 95, 0, STAGE_HEIGHT);
-      ridge.addColorStop(0, theme.horizonFill);
-      ridge.addColorStop(1, theme.skyTop);
-      ctx.fillStyle = ridge;
-      ctx.globalAlpha = 0.24 + k * 0.085;
+    // 3. Curated peripheral dust motes outside the main containment reticle (r > 290)
+    for (let i = 0; i < 36; i += 1) {
+      const a = seededUnit(seed + 7, i) * Math.PI * 2 + (reducedMotion ? 0 : effectiveT * 0.04 * (i % 2 === 0 ? 1 : -1));
+      const dist = 295 + seededUnit(seed + 19, i) * 280;
+      const px = STAGE_CX + Math.cos(a) * dist * 1.15;
+      const py = STAGE_CY + Math.sin(a) * dist * 0.72;
+      if (px < 16 || px > STAGE_WIDTH - 16 || py < 16 || py > STAGE_HEIGHT - 16) continue;
       ctx.beginPath();
-      ctx.moveTo(0, STAGE_HEIGHT);
-      for (let x = 0; x <= STAGE_WIDTH; x += 12) {
-        const dx = x - STAGE_CX;
-        const v = dx + prog * 48 * (1 + k * 0.28);
-        const h =
-          22 * Math.sin(v * 0.011 + k * 2.4) +
-          9 * Math.cos(v * 0.028 + k) +
-          3 * Math.cos(v * 0.075 + k * 4.1);
-        const valleyDip = Math.cos(dx * 0.0045) * (k < 2 ? 32 : 12);
-        const y = base + h - Math.abs(dx) * (0.075 + 0.025 * Math.sin(k)) - valleyDip;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(STAGE_WIDTH, STAGE_HEIGHT);
-      ctx.closePath();
+      ctx.arc(px, py, i % 4 === 0 ? 1.4 : 0.9, 0, Math.PI * 2);
+      ctx.fillStyle = i % 3 === 0 ? theme.accentLight : theme.secondary;
+      ctx.globalAlpha = 0.14 + seededUnit(seed + 31, i) * 0.24;
       ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // 5. Dense cosmic dust & micro starfield
-    for (let i = 0; i < 420; i += 1) {
-      const px = seededUnit(seed + 5, i * 2) * STAGE_WIDTH;
-      const py = seededUnit(seed + 9, i * 2 + 1) * STAGE_HEIGHT;
-      const alpha = 0.14 + seededUnit(seed, i) * 0.45;
-      ctx.fillStyle = i % 3 === 0 ? theme.accentLight : theme.ink;
-      ctx.globalAlpha = alpha;
-      ctx.fillRect(px, py, i % 9 === 0 ? 1.8 : 1.1, i % 9 === 0 ? 1.8 : 1.1);
     }
     ctx.globalAlpha = 1;
   }, [t, seed, reducedMotion, theme]);
@@ -277,7 +239,7 @@ export const LoaderGallery: React.FC = () => {
         <div className="hdr-brand">
           <span className="brand-dot" style={{ backgroundColor: theme.accent }} />
           <span className="brand-title">KineticOrb</span>
-          <span className="brand-tag">CANVAS STUDIO</span>
+          <span className="brand-tag">FERROFLUID LAB</span>
         </div>
 
         <div className="hdr-hud">
@@ -294,7 +256,7 @@ export const LoaderGallery: React.FC = () => {
             className="ghost-btn"
             onClick={handleExportSvg}
           >
-            导出 SVG
+            Export SVG
           </button>
           <button
             type="button"
@@ -302,7 +264,7 @@ export const LoaderGallery: React.FC = () => {
             className="ghost-btn"
             onClick={() => setZenMode((z) => !z)}
           >
-            {zenMode ? "退出全屏" : "全屏"}
+            {zenMode ? "Exit Zen" : "Zen View"}
           </button>
         </div>
       </header>
@@ -313,7 +275,7 @@ export const LoaderGallery: React.FC = () => {
           data-testid="stage-card"
           style={{
             backgroundColor: presetObj.bg,
-            backgroundImage: `linear-gradient(180deg, ${theme.skyTop} 0%, ${theme.skyMid} 55%, ${theme.skyBottom} 100%)`,
+            backgroundImage: `radial-gradient(circle at 50% 49%, ${theme.skyMid} 0%, ${theme.skyTop} 68%, ${theme.skyBottom} 100%)`,
           }}
         >
           {zenMode && (
@@ -322,7 +284,7 @@ export const LoaderGallery: React.FC = () => {
               className="zen-exit"
               onClick={() => setZenMode(false)}
             >
-              Esc · 返回工作台
+              Esc · Exit Zen View
             </button>
           )}
           <div className="stage-wrap">
@@ -343,9 +305,13 @@ export const LoaderGallery: React.FC = () => {
             >
               <defs>
                 <radialGradient id="core-corona" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor={theme.accentLight} stopOpacity={0.92} />
-                  <stop offset="32%" stopColor={theme.accent} stopOpacity={0.38} />
+                  <stop offset="0%" stopColor={theme.accentLight} stopOpacity={0.78} />
+                  <stop offset="38%" stopColor={theme.accent} stopOpacity={0.28} />
                   <stop offset="100%" stopColor={theme.accent} stopOpacity={0} />
+                </radialGradient>
+                <radialGradient id="core-glass" cx="38%" cy="34%" r="65%">
+                  <stop offset="0%" stopColor={theme.skyMid} stopOpacity={0.94} />
+                  <stop offset="100%" stopColor={theme.skyBottom} stopOpacity={0.96} />
                 </radialGradient>
                 <linearGradient id="arc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor={theme.secondary} />
@@ -353,7 +319,7 @@ export const LoaderGallery: React.FC = () => {
                   <stop offset="100%" stopColor={theme.accentLight} />
                 </linearGradient>
                 <filter id="arc-glow" x="-25%" y="-25%" width="150%" height="150%">
-                  <feGaussianBlur stdDeviation="4.5" result="blur" />
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
                     <feMergeNode in="SourceGraphic" />
@@ -379,8 +345,8 @@ export const LoaderGallery: React.FC = () => {
               </defs>
 
               <g data-layer="field" visibility={layers.field ? "visible" : "hidden"}>
-                <line x1={0} y1={snap.cy} x2={STAGE_WIDTH} y2={snap.cy} stroke={theme.ink} strokeOpacity={0.1} strokeWidth={0.6} />
-                <line x1={snap.cx} y1={0} x2={snap.cx} y2={STAGE_HEIGHT} stroke={theme.ink} strokeOpacity={0.1} strokeWidth={0.6} />
+                <line x1={180} y1={snap.cy} x2={STAGE_WIDTH - 180} y2={snap.cy} stroke={theme.ink} strokeOpacity={0.08} strokeWidth={0.7} />
+                <line x1={snap.cx} y1={60} x2={snap.cx} y2={STAGE_HEIGHT - 60} stroke={theme.ink} strokeOpacity={0.08} strokeWidth={0.7} />
                 {snap.fieldRings.map((fr) => (
                   <circle
                     key={fr.r}
@@ -390,8 +356,23 @@ export const LoaderGallery: React.FC = () => {
                     fill="none"
                     stroke={theme.secondary}
                     strokeOpacity={fr.opacity}
-                    strokeWidth={0.85}
+                    strokeWidth={fr.width}
                     strokeDasharray={fr.dash}
+                  />
+                ))}
+                {snap.orbitTracks.map((tr, idx) => (
+                  <ellipse
+                    key={`tr-plane-${idx}`}
+                    cx={snap.cx}
+                    cy={snap.cy}
+                    rx={tr.rx}
+                    ry={tr.ry}
+                    transform={`rotate(${tr.rotDeg} ${snap.cx} ${snap.cy})`}
+                    fill="none"
+                    stroke={tr.color}
+                    strokeOpacity={tr.opacity}
+                    strokeWidth={0.9}
+                    strokeDasharray="4 6"
                   />
                 ))}
                 {snap.outerBrackets.map((ob, idx) => (
@@ -402,32 +383,10 @@ export const LoaderGallery: React.FC = () => {
                     r={ob.r}
                     fill="none"
                     stroke={ob.color}
-                    strokeOpacity={0.32}
-                    strokeWidth={1.4}
+                    strokeOpacity={0.28}
+                    strokeWidth={1.2}
                     strokeDasharray={ob.dash}
                     transform={`rotate(${ob.rotDeg} ${snap.cx} ${snap.cy})`}
-                  />
-                ))}
-                {snap.coronaRays.map((ray, idx) => (
-                  <line
-                    key={`cr-${idx}`}
-                    x1={ray.x1}
-                    y1={ray.y1}
-                    x2={ray.x2}
-                    y2={ray.y2}
-                    stroke={ray.color}
-                    strokeOpacity={ray.opacity}
-                    strokeWidth={0.65}
-                  />
-                ))}
-                {snap.moireRibbons.map((rib, idx) => (
-                  <path
-                    key={`mr-${idx}`}
-                    d={rib.d}
-                    fill="none"
-                    stroke={rib.color}
-                    strokeOpacity={rib.opacity}
-                    strokeWidth={rib.width}
                   />
                 ))}
                 {snap.ticks.map((tk, idx) => (
@@ -438,8 +397,8 @@ export const LoaderGallery: React.FC = () => {
                       x2={tk.x2}
                       y2={tk.y2}
                       stroke={tk.lit ? theme.accentLight : theme.ink}
-                      strokeWidth={tk.major ? 1.4 : 0.8}
-                      strokeOpacity={tk.lit ? 0.88 : 0.25}
+                      strokeWidth={tk.major ? 1.45 : 0.8}
+                      strokeOpacity={tk.lit ? 0.9 : 0.24}
                     />
                     {tk.degLabel && (
                       <text
@@ -447,7 +406,7 @@ export const LoaderGallery: React.FC = () => {
                         y={tk.ly}
                         textAnchor="middle"
                         fill={tk.lit ? theme.accentLight : theme.ink}
-                        fillOpacity={tk.lit ? 0.9 : 0.45}
+                        fillOpacity={tk.lit ? 0.88 : 0.42}
                         fontFamily="monospace"
                         fontSize="9"
                       >
@@ -466,8 +425,8 @@ export const LoaderGallery: React.FC = () => {
                     d={orb.trailPath}
                     fill="none"
                     stroke={orb.fill}
-                    strokeWidth={2.4}
-                    strokeOpacity={0.48}
+                    strokeWidth={3.2}
+                    strokeOpacity={0.34}
                     strokeLinecap="round"
                   />
                 ))}
@@ -490,15 +449,24 @@ export const LoaderGallery: React.FC = () => {
                     />
                   ))}
                 </g>
+                {/* Optical sapphire lens hub separating percent telemetry cleanly from gooey plasma */}
                 <circle
                   cx={snap.cx}
                   cy={snap.cy}
-                  r={Math.max(19, snap.coreRadius * 0.6)}
-                  fill={theme.skyTop}
-                  fillOpacity={0.78}
+                  r={31}
+                  fill="url(#core-glass)"
                   stroke={theme.accentLight}
-                  strokeOpacity={0.65}
+                  strokeOpacity={0.55}
                   strokeWidth={1.1}
+                />
+                <circle
+                  cx={snap.cx}
+                  cy={snap.cy}
+                  r={26}
+                  fill="none"
+                  stroke={theme.secondary}
+                  strokeOpacity={0.28}
+                  strokeWidth={0.75}
                 />
               </g>
 
@@ -510,7 +478,7 @@ export const LoaderGallery: React.FC = () => {
                   fill="none"
                   stroke={theme.ink}
                   strokeOpacity={0.14}
-                  strokeWidth={5.5}
+                  strokeWidth={4.5}
                 />
                 <circle
                   data-testid="progress-ring"
@@ -520,7 +488,7 @@ export const LoaderGallery: React.FC = () => {
                   r={PROGRESS_RADIUS}
                   fill="none"
                   stroke="url(#arc-grad)"
-                  strokeWidth={5.5}
+                  strokeWidth={4.5}
                   strokeLinecap="round"
                   strokeDasharray={snap.dashArray}
                   strokeDashoffset={snap.dashOffset}
@@ -531,128 +499,116 @@ export const LoaderGallery: React.FC = () => {
                 <text
                   data-testid="center-pct"
                   x={snap.cx}
-                  y={snap.cy + 5}
+                  y={snap.cy + 4}
                   textAnchor="middle"
                   fill="#F8FAFC"
                   fontFamily="monospace"
-                  fontSize="14.5"
-                  fontWeight="600"
-                  letterSpacing="1"
+                  fontSize="14"
+                  fontWeight="700"
+                  letterSpacing="0.8"
                 >
                   {`${progress.toFixed(0)}%`}
                 </text>
 
-                {/* Codex-style whisper-quiet editorial artwork legends */}
+                {/* Restrained museum-grade corner title & instrumentation telemetry */}
                 <text
-                  x={56}
-                  y={74}
+                  x={52}
+                  y={64}
                   fill={theme.ink}
-                  fillOpacity={0.86}
+                  fillOpacity={0.9}
                   fontFamily="Georgia, 'Times New Roman', serif"
                   fontStyle="italic"
-                  fontSize="30"
-                  letterSpacing="2"
+                  fontSize="26"
+                  letterSpacing="1.2"
                 >
-                  Corona Orb
+                  {presetObj.label}
                 </text>
                 <text
-                  x={58}
-                  y={98}
+                  x={54}
+                  y={85}
                   fill={theme.ink}
-                  fillOpacity={0.58}
+                  fillOpacity={0.55}
                   fontFamily="monospace"
-                  fontSize="10.5"
-                  letterSpacing="2.4"
+                  fontSize="9.5"
+                  letterSpacing="2.2"
                 >
                   {presetObj.subtitle}
                 </text>
-                <g transform="translate(1078, 68)">
+                <g transform="translate(1092, 58)">
                   {[0, 1, 2, 3].map((dotIdx) => (
                     <circle
                       key={dotIdx}
                       cx={dotIdx * 16}
                       cy={0}
-                      r={3}
+                      r={3.2}
                       fill={dotIdx <= phaseIndex ? theme.accentLight : theme.ink}
-                      fillOpacity={dotIdx <= phaseIndex ? 0.92 : 0.25}
+                      fillOpacity={dotIdx <= phaseIndex ? 0.94 : 0.22}
                     />
                   ))}
                 </g>
                 <text
-                  x={56}
-                  y={692}
+                  x={600}
+                  y={696}
+                  textAnchor="middle"
                   fill={theme.ink}
-                  fillOpacity={0.56}
+                  fillOpacity={0.52}
                   fontFamily="monospace"
-                  fontSize="10"
-                  letterSpacing="2.2"
+                  fontSize="9.5"
+                  letterSpacing="2"
                 >
-                  {`SEED ${seed}   ·   C = ${PROGRESS_CIRCUMFERENCE} PX`}
-                </text>
-                <text
-                  x={1144}
-                  y={692}
-                  textAnchor="end"
-                  fill={theme.ink}
-                  fillOpacity={0.56}
-                  fontFamily="monospace"
-                  fontSize="10"
-                  letterSpacing="2.2"
-                >
-                  {`PHASE ${String(phaseIndex + 1).padStart(2, "0")}  /  04`}
+                  {`SEED ${seed}  ·  C = ${PROGRESS_CIRCUMFERENCE} PX  ·  PHASE ${String(phaseIndex + 1).padStart(2, "0")}/04`}
                 </text>
               </g>
 
-              {HOTSPOTS.map((hs) => (
-                <g
-                  key={hs.id}
-                  data-testid={hs.id}
-                  className="hotspot-dot"
-                  style={{ cursor: "pointer" }}
-                  onClick={() => setActiveHotspot(hs.id)}
-                >
-                  <rect
-                    x={hs.x - 14}
-                    y={hs.y - 14}
-                    width={96}
-                    height={28}
-                    rx={14}
-                    fill="transparent"
-                  />
-                  <circle
-                    cx={hs.x}
-                    cy={hs.y}
-                    r={10}
-                    fill="none"
-                    stroke={activeHotspot === hs.id ? theme.accentLight : theme.ink}
-                    strokeOpacity={activeHotspot === hs.id ? 0.9 : 0.35}
-                    strokeWidth={1}
-                  />
-                  <circle
-                    cx={hs.x}
-                    cy={hs.y}
-                    r={3}
-                    fill={activeHotspot === hs.id ? theme.accent : theme.secondary}
-                  />
-                  <text
-                    x={hs.x + 17}
-                    y={hs.y + 3.5}
-                    fill={theme.ink}
-                    fillOpacity={activeHotspot === hs.id ? 0.92 : 0.52}
-                    fontFamily="monospace"
-                    fontSize="9.5"
-                    letterSpacing="1.6"
+              {HOTSPOTS.map((hs) => {
+                const isActive = activeHotspot === hs.id;
+                return (
+                  <g
+                    key={hs.id}
+                    data-testid={hs.id}
+                    className="hotspot-dot"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => setActiveHotspot(hs.id)}
                   >
-                    {hs.label}
-                  </text>
-                </g>
-              ))}
+                    <rect
+                      x={hs.x - 16}
+                      y={hs.y - 14}
+                      width={96}
+                      height={28}
+                      rx={14}
+                      fill={isActive ? theme.skyMid : "transparent"}
+                      fillOpacity={isActive ? 0.72 : 0}
+                      stroke={isActive ? theme.accentLight : theme.ink}
+                      strokeOpacity={isActive ? 0.55 : 0.2}
+                      strokeWidth={0.9}
+                    />
+                    <circle
+                      cx={hs.x}
+                      cy={hs.y}
+                      r={4}
+                      fill={isActive ? theme.accent : theme.secondary}
+                    />
+                    <text
+                      x={hs.x + 14}
+                      y={hs.y + 3.5}
+                      fill={theme.ink}
+                      fillOpacity={isActive ? 0.96 : 0.62}
+                      fontFamily="monospace"
+                      fontSize="9.5"
+                      fontWeight={isActive ? "700" : "500"}
+                      letterSpacing="1.6"
+                    >
+                      {hs.label}
+                    </text>
+                  </g>
+                );
+              })}
             </svg>
           </div>
         </section>
 
         <footer className="studio-dock">
-          <div className="dock-row timeline-row">
+          <div className="dock-row transport-row">
             <div className="dock-cluster">
               <button
                 type="button"
@@ -683,10 +639,18 @@ export const LoaderGallery: React.FC = () => {
               >
                 {`Speed: ${speed}x`}
               </button>
+              <button
+                type="button"
+                data-testid="reduced-btn"
+                className={reducedMotion ? "tool-btn active" : "tool-btn"}
+                onClick={handleToggleReduced}
+              >
+                {`Reduced: ${reducedMotion ? "ON" : "OFF"}`}
+              </button>
             </div>
 
             <div className="timeline-track">
-              <span className="time-readout">{`00:0${t.toFixed(2)}`}</span>
+              <span className="time-readout">{`${t.toFixed(2)}s`}</span>
               <input
                 data-testid="time-slider"
                 className="scrubber"
@@ -704,7 +668,7 @@ export const LoaderGallery: React.FC = () => {
                   }
                 }}
               />
-              <span className="time-readout">{`00:0${DURATION_SEC.toFixed(2)}`}</span>
+              <span className="time-readout">{`${DURATION_SEC.toFixed(1)}s`}</span>
             </div>
 
             <div className="dock-cluster">
@@ -732,89 +696,102 @@ export const LoaderGallery: React.FC = () => {
                 />
                 <span>Sync</span>
               </label>
-              <button
-                type="button"
-                data-testid="reduced-btn"
-                className={reducedMotion ? "tool-btn active" : "tool-btn"}
-                onClick={handleToggleReduced}
-              >
-                {`Reduced: ${reducedMotion ? "ON" : "OFF"}`}
-              </button>
             </div>
           </div>
 
-          <div className="dock-row secondary-row">
-            <div className="preset-tabs">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  data-testid={`preset-${p.id}`}
-                  className={preset === p.id ? "seg-tab active" : "seg-tab"}
-                  onClick={() => setPreset(p.id)}
-                >
-                  {p.label}
-                </button>
-              ))}
+          <div className="dock-row controls-row">
+            <div className="control-group">
+              <span className="group-lbl">Preset</span>
+              <div className="preset-tabs">
+                {PRESETS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    data-testid={`preset-${p.id}`}
+                    className={preset === p.id ? "seg-tab active" : "seg-tab"}
+                    onClick={() => setPreset(p.id)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="palette-swatches" aria-label="配色">
-              {PALETTES.map((pal) => (
-                <button
-                  key={pal.id}
-                  type="button"
-                  title={pal.label}
-                  className={palette === pal.id ? "swatch active" : "swatch"}
-                  style={{ backgroundColor: pal.swatch }}
-                  onClick={() => setPalette(pal.id)}
-                />
-              ))}
+            <div className="control-group">
+              <span className="group-lbl">Theme</span>
+              <div className="palette-swatches" aria-label="Theme Palette">
+                {PALETTES.map((pal) => (
+                  <button
+                    key={pal.id}
+                    type="button"
+                    title={pal.label}
+                    className={palette === pal.id ? "swatch active" : "swatch"}
+                    style={{ backgroundColor: pal.swatch }}
+                    onClick={() => setPalette(pal.id)}
+                  />
+                ))}
+              </div>
             </div>
 
-            <div className="btn-grid">
-              {BOOKMARKS.map((bm) => (
-                <button
-                  key={bm.id}
-                  type="button"
-                  data-testid={bm.id}
-                  className="mini-chip"
-                  onClick={() => {
-                    setPlaying(false);
-                    setT(bm.t);
-                    setProgress(bm.progress);
-                  }}
-                >
-                  {bm.label}
-                </button>
-              ))}
+            <div className="control-group">
+              <span className="group-lbl">Marks</span>
+              <div className="btn-grid">
+                {BOOKMARKS.map((bm) => (
+                  <button
+                    key={bm.id}
+                    type="button"
+                    data-testid={bm.id}
+                    className="mini-chip"
+                    onClick={() => {
+                      setPlaying(false);
+                      setT(bm.t);
+                      setProgress(bm.progress);
+                    }}
+                  >
+                    {bm.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="dock-cluster">
-              {LAYER_META.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  data-testid={`layer-${l.id}`}
-                  className={layers[l.id] ? "dot-toggle active" : "dot-toggle"}
-                  onClick={() => handleToggleLayer(l.id)}
-                >
-                  <span className="dot" />
-                  {l.label}
-                </button>
-              ))}
-              {[203442, 108, 42].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  data-testid={`seed-${s}`}
-                  className={seed === s ? "mini-chip active" : "mini-chip"}
-                  onClick={() => setSeed(s)}
-                >
-                  {`#${s}`}
-                </button>
-              ))}
+            <div className="control-group">
+              <span className="group-lbl">Layers</span>
+              <div className="dock-cluster">
+                {LAYER_META.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    data-testid={`layer-${l.id}`}
+                    className={layers[l.id] ? "dot-toggle active" : "dot-toggle"}
+                    onClick={() => handleToggleLayer(l.id)}
+                  >
+                    <span className="dot" />
+                    {l.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
+            <div className="control-group">
+              <span className="group-lbl">Seed</span>
+              <div className="dock-cluster">
+                {[203442, 108, 42].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    data-testid={`seed-${s}`}
+                    className={seed === s ? "mini-chip active" : "mini-chip"}
+                    onClick={() => setSeed(s)}
+                  >
+                    {`#${s}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="dock-row inspector-row">
+            <span className="spec-badge">SPEC</span>
             <span className="inspector-inline" data-testid="inspector-text">
               {hotspotText}
             </span>

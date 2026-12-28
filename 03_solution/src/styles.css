@@ -8,7 +8,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #090B16;
+  background-color: #0B0A14;
   color: #F1F5F9;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   overflow-x: hidden;
@@ -26,7 +26,7 @@ body {
 }
 
 .hdr {
-  height: 44px;
+  height: 46px;
   background-color: #12111D;
   color: #F8FAFC;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -41,26 +41,27 @@ body {
 .hdr-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 
 .brand-dot {
   width: 8px;
   height: 8px;
   border-radius: 999px;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.65);
 }
 
 .brand-title {
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: #F8FAFC;
 }
 
 .brand-tag {
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   letter-spacing: 0.16em;
-  color: #CBD5E1;
+  color: #94A3B8;
   font-family: monospace;
 }
 
@@ -85,13 +86,14 @@ body {
   color: #F8FAFC;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 7px;
-  padding: 4px 11px;
-  font-size: 0.74rem;
+  padding: 5px 12px;
+  font-size: 0.73rem;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .ghost-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.13);
 }
 
 .studio-main {
@@ -116,7 +118,7 @@ body {
   top: 16px;
   right: 18px;
   z-index: 20;
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(15, 23, 42, 0.78);
   color: #F8FAFC;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
@@ -147,12 +149,12 @@ body {
 }
 
 .studio-dock {
-  background: rgba(14, 15, 28, 0.96);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 8px 22px 9px;
+  background: #10101B;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 9px 22px 10px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -161,12 +163,34 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.controls-row {
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.inspector-row {
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  justify-content: flex-start;
   gap: 10px;
 }
 
-.secondary-row {
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.group-lbl {
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #94A3B8;
+  font-family: monospace;
 }
 
 .dock-cluster,
@@ -183,8 +207,8 @@ body {
   align-items: center;
   gap: 10px;
   flex: 1;
-  min-width: 240px;
-  max-width: 520px;
+  min-width: 220px;
+  max-width: 480px;
 }
 
 .time-readout {
@@ -204,15 +228,15 @@ body {
 .arc-slider-wrap {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-family: monospace;
   font-size: 0.72rem;
   color: #E2E8F0;
 }
 
 .arc-slider-wrap input[type="range"] {
-  width: 84px;
-  accent-color: #38BDF8;
+  width: 88px;
+  accent-color: #22D3EE;
 }
 
 .check-lbl {
@@ -228,7 +252,7 @@ body {
   color: #FFF7ED;
   border: none;
   border-radius: 999px;
-  padding: 5px 14px;
+  padding: 5px 15px;
   font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
@@ -245,12 +269,13 @@ body {
 .dot-toggle {
   background: rgba(255, 255, 255, 0.05);
   color: #E2E8F0;
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 6px;
-  padding: 4px 8px;
+  padding: 4px 9px;
   font-size: 0.71rem;
   font-family: monospace;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .seg-tab.active,
@@ -298,14 +323,22 @@ body {
   background: #22D3EE;
 }
 
-.inspector-inline {
-  font-size: 0.7rem;
-  color: #94A3B8;
+.spec-badge {
+  font-size: 0.64rem;
   font-family: monospace;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 310px;
+  letter-spacing: 0.14em;
+  color: #F97316;
+  border: 1px solid rgba(249, 115, 22, 0.4);
+  border-radius: 4px;
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+
+.inspector-inline {
+  font-size: 0.72rem;
+  color: #CBD5E1;
+  font-family: monospace;
+  line-height: 1.4;
 }
 
 @media (max-width: 720px) {
@@ -318,24 +351,29 @@ body {
     height: auto;
     padding: 10px 14px;
     flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .hdr-hud {
+    gap: 8px 12px;
+    font-size: 0.7rem;
   }
 
   .stage-card {
-    flex: 1;
-    min-height: 420px;
+    flex: none;
+    aspect-ratio: 1200 / 780;
+    min-height: 290px;
   }
 
   .stage-wrap {
-    flex: 1;
-    min-height: 420px;
+    height: 100%;
   }
 
   .studio-dock {
-    padding: 10px 14px;
+    padding: 10px 14px 14px;
   }
 
-  .inspector-inline {
-    max-width: 100%;
-    white-space: normal;
+  .timeline-track {
+    min-width: 100%;
   }
 }
