@@ -15,7 +15,6 @@ import {
   clampProgress,
   clampTime,
   resolvePalette,
-  seededUnit,
 } from "./MotionTimeline";
 import {
   LayerKey,
@@ -56,16 +55,16 @@ const HOTSPOTS = [
   {
     id: "hs1",
     x: 56,
-    y: 652,
-    label: "GOOEY",
-    text: "SVG Gooey Filter · feGaussianBlur + feColorMatrix（±25% 安全边界，实时捕捉卫星液桥融合）",
+    y: 656,
+    label: "A · SVG GOOEY FILTER",
+    text: "SVG Gooey Filter · feGaussianBlur + feColorMatrix + Specular Lighting（±25% 安全边界，液桥实时光影融合）",
   },
   {
     id: "hs2",
-    x: 1054,
-    y: 652,
-    label: "ARC",
-    text: "Progress Ring · R=168 精确周长映射 stroke-dashoffset（50% 严格等于半圆周长 C/2）",
+    x: 1018,
+    y: 656,
+    label: "B · R168 PROGRESS RING",
+    text: "Progress Ring · R=168 精密周长映射 stroke-dashoffset（50% 严格等于半圆周长 C/2）",
   },
 ] as const;
 
@@ -140,39 +139,24 @@ export const LoaderGallery: React.FC = () => {
 
     const effectiveT = reducedMotion ? 0 : t;
 
-    // 1. Clean deep optical studio backdrop vignette (no visual noise)
-    const sky = ctx.createRadialGradient(STAGE_CX, STAGE_CY, 40, STAGE_CX, STAGE_CY, 680);
+    // Seamless silk obsidian radial optical field (zero noisy flecks or blocky bands)
+    const sky = ctx.createRadialGradient(STAGE_CX, STAGE_CY, 30, STAGE_CX, STAGE_CY, 760);
     sky.addColorStop(0, theme.skyMid);
-    sky.addColorStop(0.55, theme.skyTop);
+    sky.addColorStop(0.58, theme.skyTop);
     sky.addColorStop(1, theme.skyBottom);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
 
-    // 2. Soft caustic ambient well centered behind the ferrofluid sphere
-    const pulseShift = reducedMotion ? 0 : Math.sin(effectiveT * 1.6) * 8;
-    const bloom = ctx.createRadialGradient(STAGE_CX, STAGE_CY, 18, STAGE_CX, STAGE_CY, 320 + pulseShift);
-    bloom.addColorStop(0, `${theme.accentLight}2E`);
-    bloom.addColorStop(0.32, `${theme.accent}1A`);
-    bloom.addColorStop(0.68, `${theme.secondary}0E`);
+    // Subtle slow breathing caustic light bloom behind the ferrofluid core
+    const pulse = reducedMotion ? 0 : Math.sin(effectiveT * 1.4) * 10;
+    const bloom = ctx.createRadialGradient(STAGE_CX, STAGE_CY, 16, STAGE_CX, STAGE_CY, 280 + pulse);
+    bloom.addColorStop(0, `${theme.accentLight}24`);
+    bloom.addColorStop(0.38, `${theme.accentMid}18`);
+    bloom.addColorStop(0.75, `${theme.secondary}09`);
     bloom.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = bloom;
     ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
-
-    // 3. Curated peripheral dust motes outside the main containment reticle (r > 290)
-    for (let i = 0; i < 36; i += 1) {
-      const a = seededUnit(seed + 7, i) * Math.PI * 2 + (reducedMotion ? 0 : effectiveT * 0.04 * (i % 2 === 0 ? 1 : -1));
-      const dist = 295 + seededUnit(seed + 19, i) * 280;
-      const px = STAGE_CX + Math.cos(a) * dist * 1.15;
-      const py = STAGE_CY + Math.sin(a) * dist * 0.72;
-      if (px < 16 || px > STAGE_WIDTH - 16 || py < 16 || py > STAGE_HEIGHT - 16) continue;
-      ctx.beginPath();
-      ctx.arc(px, py, i % 4 === 0 ? 1.4 : 0.9, 0, Math.PI * 2);
-      ctx.fillStyle = i % 3 === 0 ? theme.accentLight : theme.secondary;
-      ctx.globalAlpha = 0.14 + seededUnit(seed + 31, i) * 0.24;
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }, [t, seed, reducedMotion, theme]);
+  }, [t, reducedMotion, theme]);
 
   useEffect(() => {
     window.__LOADER_DEBUG__ = {
@@ -237,9 +221,10 @@ export const LoaderGallery: React.FC = () => {
     <div className={zenMode ? "app-shell zen-mode" : "app-shell"}>
       <header className="hdr" data-testid="hdr">
         <div className="hdr-brand">
-          <span className="brand-dot" style={{ backgroundColor: theme.accent }} />
+          <span className="brand-dot" style={{ backgroundColor: theme.accentMid }} />
           <span className="brand-title">KineticOrb</span>
-          <span className="brand-tag">FERROFLUID LAB</span>
+          <span className="brand-sep">/</span>
+          <span className="brand-tag">Specimen 02631</span>
         </div>
 
         <div className="hdr-hud">
@@ -264,7 +249,7 @@ export const LoaderGallery: React.FC = () => {
             className="ghost-btn"
             onClick={() => setZenMode((z) => !z)}
           >
-            {zenMode ? "Exit Zen" : "Zen View"}
+            {zenMode ? "Exit" : "Fullscreen"}
           </button>
         </div>
       </header>
@@ -275,7 +260,7 @@ export const LoaderGallery: React.FC = () => {
           data-testid="stage-card"
           style={{
             backgroundColor: presetObj.bg,
-            backgroundImage: `radial-gradient(circle at 50% 49%, ${theme.skyMid} 0%, ${theme.skyTop} 68%, ${theme.skyBottom} 100%)`,
+            backgroundImage: `radial-gradient(circle at 50% 49%, ${theme.skyMid} 0%, ${theme.skyTop} 65%, ${theme.skyBottom} 100%)`,
           }}
         >
           {zenMode && (
@@ -284,7 +269,7 @@ export const LoaderGallery: React.FC = () => {
               className="zen-exit"
               onClick={() => setZenMode(false)}
             >
-              Esc · Exit Zen View
+              Esc · Exit
             </button>
           )}
           <div className="stage-wrap">
@@ -305,21 +290,21 @@ export const LoaderGallery: React.FC = () => {
             >
               <defs>
                 <radialGradient id="core-corona" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor={theme.accentLight} stopOpacity={0.78} />
-                  <stop offset="38%" stopColor={theme.accent} stopOpacity={0.28} />
+                  <stop offset="0%" stopColor={theme.accentLight} stopOpacity={0.58} />
+                  <stop offset="40%" stopColor={theme.accentMid} stopOpacity={0.22} />
                   <stop offset="100%" stopColor={theme.accent} stopOpacity={0} />
                 </radialGradient>
-                <radialGradient id="core-glass" cx="38%" cy="34%" r="65%">
-                  <stop offset="0%" stopColor={theme.skyMid} stopOpacity={0.94} />
-                  <stop offset="100%" stopColor={theme.skyBottom} stopOpacity={0.96} />
+                <radialGradient id="core-glass" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stopColor={theme.skyMid} stopOpacity={0.58} />
+                  <stop offset="100%" stopColor={theme.skyBottom} stopOpacity={0.72} />
                 </radialGradient>
                 <linearGradient id="arc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={theme.secondary} />
-                  <stop offset="55%" stopColor={theme.accent} />
-                  <stop offset="100%" stopColor={theme.accentLight} />
+                  <stop offset="0%" stopColor={theme.accentLight} />
+                  <stop offset="52%" stopColor={theme.accentMid} />
+                  <stop offset="100%" stopColor={theme.secondary} />
                 </linearGradient>
                 <filter id="arc-glow" x="-25%" y="-25%" width="150%" height="150%">
-                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feGaussianBlur stdDeviation="2.5" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
                     <feMergeNode in="SourceGraphic" />
@@ -340,13 +325,24 @@ export const LoaderGallery: React.FC = () => {
                     values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
                     result="goo"
                   />
-                  <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+                  <feSpecularLighting
+                    in="goo"
+                    surfaceScale={4}
+                    specularConstant={0.72}
+                    specularExponent={22}
+                    lightingColor="#FFFBEB"
+                    result="spec"
+                  >
+                    <fePointLight x={snap.cx - 90} y={snap.cy - 110} z={190} />
+                  </feSpecularLighting>
+                  <feComposite in="spec" in2="goo" operator="in" result="specClip" />
+                  <feComposite in="goo" in2="specClip" operator="arithmetic" k1={0} k2={1} k3={0.55} k4={0} />
                 </filter>
               </defs>
 
               <g data-layer="field" visibility={layers.field ? "visible" : "hidden"}>
-                <line x1={180} y1={snap.cy} x2={STAGE_WIDTH - 180} y2={snap.cy} stroke={theme.ink} strokeOpacity={0.08} strokeWidth={0.7} />
-                <line x1={snap.cx} y1={60} x2={snap.cx} y2={STAGE_HEIGHT - 60} stroke={theme.ink} strokeOpacity={0.08} strokeWidth={0.7} />
+                <line x1={220} y1={snap.cy} x2={STAGE_WIDTH - 220} y2={snap.cy} stroke={theme.ink} strokeOpacity={0.05} strokeWidth={0.65} />
+                <line x1={snap.cx} y1={72} x2={snap.cx} y2={STAGE_HEIGHT - 72} stroke={theme.ink} strokeOpacity={0.05} strokeWidth={0.65} />
                 {snap.fieldRings.map((fr) => (
                   <circle
                     key={fr.r}
@@ -354,7 +350,7 @@ export const LoaderGallery: React.FC = () => {
                     cy={snap.cy}
                     r={fr.r}
                     fill="none"
-                    stroke={theme.secondary}
+                    stroke={theme.ink}
                     strokeOpacity={fr.opacity}
                     strokeWidth={fr.width}
                     strokeDasharray={fr.dash}
@@ -371,8 +367,8 @@ export const LoaderGallery: React.FC = () => {
                     fill="none"
                     stroke={tr.color}
                     strokeOpacity={tr.opacity}
-                    strokeWidth={0.9}
-                    strokeDasharray="4 6"
+                    strokeWidth={0.75}
+                    strokeDasharray="3 7"
                   />
                 ))}
                 {snap.outerBrackets.map((ob, idx) => (
@@ -383,8 +379,8 @@ export const LoaderGallery: React.FC = () => {
                     r={ob.r}
                     fill="none"
                     stroke={ob.color}
-                    strokeOpacity={0.28}
-                    strokeWidth={1.2}
+                    strokeOpacity={0.18}
+                    strokeWidth={0.9}
                     strokeDasharray={ob.dash}
                     transform={`rotate(${ob.rotDeg} ${snap.cx} ${snap.cy})`}
                   />
@@ -397,18 +393,19 @@ export const LoaderGallery: React.FC = () => {
                       x2={tk.x2}
                       y2={tk.y2}
                       stroke={tk.lit ? theme.accentLight : theme.ink}
-                      strokeWidth={tk.major ? 1.45 : 0.8}
-                      strokeOpacity={tk.lit ? 0.9 : 0.24}
+                      strokeWidth={tk.major ? 1.2 : 0.7}
+                      strokeOpacity={tk.lit ? 0.76 : 0.16}
                     />
                     {tk.degLabel && (
                       <text
                         x={tk.lx}
                         y={tk.ly}
                         textAnchor="middle"
-                        fill={tk.lit ? theme.accentLight : theme.ink}
-                        fillOpacity={tk.lit ? 0.88 : 0.42}
-                        fontFamily="monospace"
-                        fontSize="9"
+                        fill={theme.ink}
+                        fillOpacity={tk.lit ? 0.72 : 0.34}
+                        fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
+                        fontSize="9.5"
+                        letterSpacing="1"
                       >
                         {tk.degLabel}
                       </text>
@@ -425,8 +422,8 @@ export const LoaderGallery: React.FC = () => {
                     d={orb.trailPath}
                     fill="none"
                     stroke={orb.fill}
-                    strokeWidth={3.2}
-                    strokeOpacity={0.34}
+                    strokeWidth={2}
+                    strokeOpacity={0.22}
                     strokeLinecap="round"
                   />
                 ))}
@@ -449,24 +446,15 @@ export const LoaderGallery: React.FC = () => {
                     />
                   ))}
                 </g>
-                {/* Optical sapphire lens hub separating percent telemetry cleanly from gooey plasma */}
+                {/* Translucent backlit glass core iris — lets glow bleed cleanly behind telemetry */}
                 <circle
                   cx={snap.cx}
                   cy={snap.cy}
-                  r={31}
+                  r={24}
                   fill="url(#core-glass)"
                   stroke={theme.accentLight}
-                  strokeOpacity={0.55}
-                  strokeWidth={1.1}
-                />
-                <circle
-                  cx={snap.cx}
-                  cy={snap.cy}
-                  r={26}
-                  fill="none"
-                  stroke={theme.secondary}
                   strokeOpacity={0.28}
-                  strokeWidth={0.75}
+                  strokeWidth={0.7}
                 />
               </g>
 
@@ -477,8 +465,8 @@ export const LoaderGallery: React.FC = () => {
                   r={PROGRESS_RADIUS}
                   fill="none"
                   stroke={theme.ink}
-                  strokeOpacity={0.14}
-                  strokeWidth={4.5}
+                  strokeOpacity={0.12}
+                  strokeWidth={2.5}
                 />
                 <circle
                   data-testid="progress-ring"
@@ -488,49 +476,48 @@ export const LoaderGallery: React.FC = () => {
                   r={PROGRESS_RADIUS}
                   fill="none"
                   stroke="url(#arc-grad)"
-                  strokeWidth={4.5}
+                  strokeWidth={2.5}
                   strokeLinecap="round"
                   strokeDasharray={snap.dashArray}
                   strokeDashoffset={snap.dashOffset}
                   filter="url(#arc-glow)"
                   transform={`rotate(-90 ${snap.cx} ${snap.cy})`}
                 />
-                <circle cx={snap.tipX} cy={snap.tipY} r={5} fill={theme.accentLight} filter="url(#arc-glow)" />
+                <circle cx={snap.tipX} cy={snap.tipY} r={3.8} fill="#FFFFFF" filter="url(#arc-glow)" />
                 <text
                   data-testid="center-pct"
                   x={snap.cx}
-                  y={snap.cy + 4}
+                  y={snap.cy + 4.5}
                   textAnchor="middle"
                   fill="#F8FAFC"
-                  fontFamily="monospace"
-                  fontSize="14"
-                  fontWeight="700"
+                  fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
+                  fontSize="13.5"
+                  fontWeight="500"
                   letterSpacing="0.8"
                 >
                   {`${progress.toFixed(0)}%`}
                 </text>
 
-                {/* Restrained museum-grade corner title & instrumentation telemetry */}
                 <text
-                  x={52}
+                  x={56}
                   y={64}
                   fill={theme.ink}
-                  fillOpacity={0.9}
+                  fillOpacity={0.92}
                   fontFamily="Georgia, 'Times New Roman', serif"
                   fontStyle="italic"
                   fontSize="26"
-                  letterSpacing="1.2"
+                  letterSpacing="0.8"
                 >
                   {presetObj.label}
                 </text>
                 <text
-                  x={54}
-                  y={85}
+                  x={58}
+                  y={86}
                   fill={theme.ink}
-                  fillOpacity={0.55}
-                  fontFamily="monospace"
-                  fontSize="9.5"
-                  letterSpacing="2.2"
+                  fillOpacity={0.44}
+                  fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
+                  fontSize="10"
+                  letterSpacing="2.4"
                 >
                   {presetObj.subtitle}
                 </text>
@@ -538,25 +525,25 @@ export const LoaderGallery: React.FC = () => {
                   {[0, 1, 2, 3].map((dotIdx) => (
                     <circle
                       key={dotIdx}
-                      cx={dotIdx * 16}
+                      cx={dotIdx * 15}
                       cy={0}
-                      r={3.2}
+                      r={2.8}
                       fill={dotIdx <= phaseIndex ? theme.accentLight : theme.ink}
-                      fillOpacity={dotIdx <= phaseIndex ? 0.94 : 0.22}
+                      fillOpacity={dotIdx <= phaseIndex ? 0.9 : 0.18}
                     />
                   ))}
                 </g>
                 <text
                   x={600}
-                  y={696}
+                  y={704}
                   textAnchor="middle"
                   fill={theme.ink}
-                  fillOpacity={0.52}
-                  fontFamily="monospace"
+                  fillOpacity={0.36}
+                  fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
                   fontSize="9.5"
-                  letterSpacing="2"
+                  letterSpacing="2.2"
                 >
-                  {`SEED ${seed}  ·  C = ${PROGRESS_CIRCUMFERENCE} PX  ·  PHASE ${String(phaseIndex + 1).padStart(2, "0")}/04`}
+                  {`SEED ${seed}  ·  C = ${PROGRESS_CIRCUMFERENCE} PX  ·  PHASE ${String(phaseIndex + 1).padStart(2, "0")} / 04`}
                 </text>
               </g>
 
@@ -570,32 +557,17 @@ export const LoaderGallery: React.FC = () => {
                     style={{ cursor: "pointer" }}
                     onClick={() => setActiveHotspot(hs.id)}
                   >
-                    <rect
-                      x={hs.x - 16}
-                      y={hs.y - 14}
-                      width={96}
-                      height={28}
-                      rx={14}
-                      fill={isActive ? theme.skyMid : "transparent"}
-                      fillOpacity={isActive ? 0.72 : 0}
-                      stroke={isActive ? theme.accentLight : theme.ink}
-                      strokeOpacity={isActive ? 0.55 : 0.2}
-                      strokeWidth={0.9}
-                    />
-                    <circle
-                      cx={hs.x}
-                      cy={hs.y}
-                      r={4}
-                      fill={isActive ? theme.accent : theme.secondary}
-                    />
+                    <rect x={hs.x - 10} y={hs.y - 12} width={144} height={24} fill="transparent" />
+                    <line x1={hs.x - 5} y1={hs.y} x2={hs.x + 5} y2={hs.y} stroke={isActive ? theme.accentLight : theme.ink} strokeOpacity={isActive ? 0.9 : 0.35} strokeWidth={1} />
+                    <line x1={hs.x} y1={hs.y - 5} x2={hs.x} y2={hs.y + 5} stroke={isActive ? theme.accentLight : theme.ink} strokeOpacity={isActive ? 0.9 : 0.35} strokeWidth={1} />
                     <text
-                      x={hs.x + 14}
+                      x={hs.x + 12}
                       y={hs.y + 3.5}
                       fill={theme.ink}
-                      fillOpacity={isActive ? 0.96 : 0.62}
-                      fontFamily="monospace"
+                      fillOpacity={isActive ? 0.92 : 0.45}
+                      fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
                       fontSize="9.5"
-                      fontWeight={isActive ? "700" : "500"}
+                      fontWeight={isActive ? "600" : "400"}
                       letterSpacing="1.6"
                     >
                       {hs.label}
@@ -608,12 +580,12 @@ export const LoaderGallery: React.FC = () => {
         </section>
 
         <footer className="studio-dock">
-          <div className="dock-row transport-row">
-            <div className="dock-cluster">
+          <div className="dock-bar main-bar">
+            <div className="transport-cluster">
               <button
                 type="button"
                 data-testid="play-btn"
-                className="play-circle"
+                className="primary-pill"
                 disabled={reducedMotion}
                 onClick={() => setPlaying((p) => !p)}
               >
@@ -622,7 +594,7 @@ export const LoaderGallery: React.FC = () => {
               <button
                 type="button"
                 data-testid="reset-btn"
-                className="tool-btn"
+                className="text-btn"
                 onClick={() => {
                   setPlaying(false);
                   setT(0.0);
@@ -634,7 +606,7 @@ export const LoaderGallery: React.FC = () => {
               <button
                 type="button"
                 data-testid="speed-btn"
-                className="tool-btn"
+                className="text-btn"
                 onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}
               >
                 {`Speed: ${speed}x`}
@@ -642,18 +614,20 @@ export const LoaderGallery: React.FC = () => {
               <button
                 type="button"
                 data-testid="reduced-btn"
-                className={reducedMotion ? "tool-btn active" : "tool-btn"}
+                className={reducedMotion ? "text-btn active" : "text-btn"}
                 onClick={handleToggleReduced}
               >
                 {`Reduced: ${reducedMotion ? "ON" : "OFF"}`}
               </button>
             </div>
 
+            <div className="rail-divider" />
+
             <div className="timeline-track">
               <span className="time-readout">{`${t.toFixed(2)}s`}</span>
               <input
                 data-testid="time-slider"
-                className="scrubber"
+                className="hairline-slider"
                 type="range"
                 min={0}
                 max={DURATION_SEC}
@@ -671,11 +645,14 @@ export const LoaderGallery: React.FC = () => {
               <span className="time-readout">{`${DURATION_SEC.toFixed(1)}s`}</span>
             </div>
 
-            <div className="dock-cluster">
+            <div className="rail-divider" />
+
+            <div className="arc-cluster">
               <label className="arc-slider-wrap">
                 <span>{`Arc ${progress.toFixed(0)}%`}</span>
                 <input
                   data-testid="progress-slider"
+                  className="hairline-slider cyan-slider"
                   type="range"
                   min={0}
                   max={100}
@@ -699,16 +676,16 @@ export const LoaderGallery: React.FC = () => {
             </div>
           </div>
 
-          <div className="dock-row controls-row">
-            <div className="control-group">
-              <span className="group-lbl">Preset</span>
-              <div className="preset-tabs">
+          <div className="dock-bar sub-bar">
+            <div className="rail-group">
+              <span className="rail-lbl">Preset</span>
+              <div className="seg-rail">
                 {PRESETS.map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     data-testid={`preset-${p.id}`}
-                    className={preset === p.id ? "seg-tab active" : "seg-tab"}
+                    className={preset === p.id ? "seg-item active" : "seg-item"}
                     onClick={() => setPreset(p.id)}
                   >
                     {p.label}
@@ -717,9 +694,9 @@ export const LoaderGallery: React.FC = () => {
               </div>
             </div>
 
-            <div className="control-group">
-              <span className="group-lbl">Theme</span>
-              <div className="palette-swatches" aria-label="Theme Palette">
+            <div className="rail-group">
+              <span className="rail-lbl">Finish</span>
+              <div className="palette-swatches" aria-label="Material Finish">
                 {PALETTES.map((pal) => (
                   <button
                     key={pal.id}
@@ -733,15 +710,15 @@ export const LoaderGallery: React.FC = () => {
               </div>
             </div>
 
-            <div className="control-group">
-              <span className="group-lbl">Marks</span>
-              <div className="btn-grid">
+            <div className="rail-group">
+              <span className="rail-lbl">Marks</span>
+              <div className="btn-grid seg-rail">
                 {BOOKMARKS.map((bm) => (
                   <button
                     key={bm.id}
                     type="button"
                     data-testid={bm.id}
-                    className="mini-chip"
+                    className="seg-item"
                     onClick={() => {
                       setPlaying(false);
                       setT(bm.t);
@@ -754,44 +731,43 @@ export const LoaderGallery: React.FC = () => {
               </div>
             </div>
 
-            <div className="control-group">
-              <span className="group-lbl">Layers</span>
-              <div className="dock-cluster">
+            <div className="rail-group">
+              <span className="rail-lbl">Layers</span>
+              <div className="seg-rail">
                 {LAYER_META.map((l) => (
                   <button
                     key={l.id}
                     type="button"
                     data-testid={`layer-${l.id}`}
-                    className={layers[l.id] ? "dot-toggle active" : "dot-toggle"}
+                    className={layers[l.id] ? "seg-item active" : "seg-item"}
                     onClick={() => handleToggleLayer(l.id)}
                   >
-                    <span className="dot" />
                     {l.label}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="control-group">
-              <span className="group-lbl">Seed</span>
-              <div className="dock-cluster">
+            <div className="rail-group">
+              <span className="rail-lbl">Seed</span>
+              <div className="seg-rail">
                 {[203442, 108, 42].map((s) => (
                   <button
                     key={s}
                     type="button"
                     data-testid={`seed-${s}`}
-                    className={seed === s ? "mini-chip active" : "mini-chip"}
+                    className={seed === s ? "seg-item active" : "seg-item"}
                     onClick={() => setSeed(s)}
                   >
-                    {`#${s}`}
+                    {`${s}`}
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="dock-row inspector-row">
-            <span className="spec-badge">SPEC</span>
+          <div className="dock-bar spec-bar">
+            <span className="spec-lbl">SPEC</span>
             <span className="inspector-inline" data-testid="inspector-text">
               {hotspotText}
             </span>

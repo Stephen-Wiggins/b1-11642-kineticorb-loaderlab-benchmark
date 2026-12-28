@@ -95,44 +95,43 @@ export function buildKineticOrbSnapshot(
     }
   }
 
-  // Three clean optical gimbal track planes matching the physics orbital tilts
   const orbitTracks: OrbitTrack[] = preset.tiltDegs.map((deg, idx) => ({
-    rx: presetId === "gooey-droplets" ? 104 + idx * 8 : presetId === "orbit-calibration" ? 128 - idx * 10 : 114 + idx * 14,
-    ry: presetId === "gooey-droplets" ? 90 + idx * 6 : presetId === "orbit-calibration" ? 54 + idx * 6 : 54 + (idx % 2) * 14,
-    rotDeg: Number((deg + effectiveT * (idx % 2 === 0 ? 6 : -6)).toFixed(2)),
-    color: idx === 0 ? theme.accent : idx === 1 ? theme.secondary : theme.tertiary,
-    opacity: presetId === "orbit-calibration" ? 0.24 : 0.14,
+    rx: presetId === "gooey-droplets" ? 102 + idx * 8 : presetId === "orbit-calibration" ? 122 - idx * 10 : 106 + idx * 13,
+    ry: presetId === "gooey-droplets" ? 88 + idx * 6 : presetId === "orbit-calibration" ? 54 + idx * 6 : 52 + (idx % 2) * 14,
+    rotDeg: Number((deg + effectiveT * (idx % 2 === 0 ? 5.5 : -5.5)).toFixed(2)),
+    color: idx === 0 ? theme.accentMid : idx === 1 ? theme.tertiary : theme.secondary,
+    opacity: presetId === "orbit-calibration" ? 0.16 : 0.09,
   }));
 
-  const corePulse = reducedMotion ? 0 : 4.4 * Math.sin(effectiveT * 2.2);
-  const coreRadius = Number((preset.coreBaseRadius + corePulse + (progressPct / 100) * 5.5).toFixed(2));
-  const coronaRadius = Number((coreRadius * 3.4).toFixed(2));
+  const corePulse = reducedMotion ? 0 : 4.2 * Math.sin(effectiveT * 2.1);
+  const coreRadius = Number((preset.coreBaseRadius + corePulse + (progressPct / 100) * 5).toFixed(2));
+  const coronaRadius = Number((coreRadius * 3.8).toFixed(2));
 
   const tipAngle = -Math.PI / 2 + (progressPct / 100) * Math.PI * 2;
   const tipX = Number((cx + Math.cos(tipAngle) * PROGRESS_RADIUS).toFixed(2));
   const tipY = Number((cy + Math.sin(tipAngle) * PROGRESS_RADIUS).toFixed(2));
 
-  // Crisp 72-step vernier bezel (5 deg per tick, numerals every 30 deg = 12 balanced numerals)
+  // Minimal precision bezel: 72 ultra-fine ticks, 4 clean cardinal numerals
   const ticks: DialTick[] = [];
   for (let i = 0; i < 72; i += 1) {
     const a = -Math.PI / 2 + (i / 72) * Math.PI * 2;
+    const cardinal = i % 18 === 0;
     const major = i % 6 === 0;
-    const mid = i % 3 === 0;
-    const rIn = major ? 218 : mid ? 223 : 227;
-    const rOut = major ? 234 : mid ? 231 : 230;
+    const rIn = cardinal ? 204 : major ? 208 : 212;
+    const rOut = cardinal ? 218 : major ? 216 : 215;
     const tk: DialTick = {
       x1: Number((cx + Math.cos(a) * rIn).toFixed(2)),
       y1: Number((cy + Math.sin(a) * rIn).toFixed(2)),
       x2: Number((cx + Math.cos(a) * rOut).toFixed(2)),
       y2: Number((cy + Math.sin(a) * rOut).toFixed(2)),
-      major,
+      major: cardinal || major,
       lit: (i / 72) * 100 <= progressPct,
     };
-    if (major) {
+    if (cardinal) {
       const deg = Math.round((i / 72) * 360);
-      tk.degLabel = `${String(deg).padStart(3, "0")}°`;
-      tk.lx = Number((cx + Math.cos(a) * 252).toFixed(2));
-      tk.ly = Number((cy + Math.sin(a) * 252 + 3.5).toFixed(2));
+      tk.degLabel = `${deg}°`;
+      tk.lx = Number((cx + Math.cos(a) * 234).toFixed(2));
+      tk.ly = Number((cy + Math.sin(a) * 234 + 3.5).toFixed(2));
     }
     ticks.push(tk);
   }
@@ -152,16 +151,15 @@ export function buildKineticOrbSnapshot(
     orbitTracks,
     orbiters,
     fieldRings: [
-      { r: 84, dash: "2 6", opacity: 0.14, width: 0.75 },
-      { r: 126, dash: "5 7", opacity: 0.14, width: 0.75 },
-      { r: PROGRESS_RADIUS, dash: "1 0", opacity: 0.16, width: 0.85 },
-      { r: 210, dash: "2 8", opacity: 0.16, width: 0.8 },
-      { r: 274, dash: "10 14", opacity: 0.12, width: 0.8 },
+      { r: 108, dash: "2 8", opacity: 0.08, width: 0.7 },
+      { r: PROGRESS_RADIUS, dash: "1 0", opacity: 0.14, width: 0.8 },
+      { r: 218, dash: "1 0", opacity: 0.08, width: 0.7 },
+      { r: 266, dash: "3 11", opacity: 0.08, width: 0.7 },
     ],
     ticks,
     outerBrackets: [
-      { r: 266, rotDeg: Number((effectiveT * 8).toFixed(2)), dash: "58 46 14 46", color: theme.secondary },
-      { r: 288, rotDeg: Number((-effectiveT * 5).toFixed(2)), dash: "94 78 20 78", color: theme.accent },
+      { r: 250, rotDeg: Number((effectiveT * 6).toFixed(2)), dash: "44 68", color: theme.accentLight },
+      { r: 274, rotDeg: Number((-effectiveT * 4).toFixed(2)), dash: "72 96", color: theme.secondary },
     ],
   };
 }
@@ -181,22 +179,22 @@ export function serializeKineticOrbSvg(
   const ringsXml = snap.fieldRings
     .map(
       (fr) =>
-        `    <circle cx="${snap.cx}" cy="${snap.cy}" r="${fr.r}" fill="none" stroke="${theme.secondary}" stroke-opacity="${fr.opacity}" stroke-width="${fr.width}" stroke-dasharray="${fr.dash}" />`,
+        `    <circle cx="${snap.cx}" cy="${snap.cy}" r="${fr.r}" fill="none" stroke="${theme.ink}" stroke-opacity="${fr.opacity}" stroke-width="${fr.width}" stroke-dasharray="${fr.dash}" />`,
     )
     .join("\n");
 
   const tracksXml = snap.orbitTracks
     .map(
       (tr) =>
-        `    <ellipse cx="${snap.cx}" cy="${snap.cy}" rx="${tr.rx}" ry="${tr.ry}" transform="rotate(${tr.rotDeg} ${snap.cx} ${snap.cy})" fill="none" stroke="${tr.color}" stroke-opacity="${tr.opacity}" stroke-width="0.9" stroke-dasharray="4 6" />`,
+        `    <ellipse cx="${snap.cx}" cy="${snap.cy}" rx="${tr.rx}" ry="${tr.ry}" transform="rotate(${tr.rotDeg} ${snap.cx} ${snap.cy})" fill="none" stroke="${tr.color}" stroke-opacity="${tr.opacity}" stroke-width="0.75" stroke-dasharray="3 7" />`,
     )
     .join("\n");
 
   const ticksXml = snap.ticks
     .map((tk) => {
-      const line = `    <line x1="${tk.x1}" y1="${tk.y1}" x2="${tk.x2}" y2="${tk.y2}" stroke="${tk.lit ? theme.accentLight : "#64748B"}" stroke-width="${tk.major ? 1.45 : 0.85}" stroke-opacity="${tk.lit ? 0.92 : 0.34}" />`;
+      const line = `    <line x1="${tk.x1}" y1="${tk.y1}" x2="${tk.x2}" y2="${tk.y2}" stroke="${tk.lit ? theme.accentLight : theme.ink}" stroke-width="${tk.major ? 1.2 : 0.7}" stroke-opacity="${tk.lit ? 0.78 : 0.16}" />`;
       const lbl = tk.degLabel
-        ? `\n    <text x="${tk.lx}" y="${tk.ly}" text-anchor="middle" fill="${tk.lit ? theme.accentLight : "#94A3B8"}" fill-opacity="${tk.lit ? 0.9 : 0.52}" font-family="monospace" font-size="9">${tk.degLabel}</text>`
+        ? `\n    <text x="${tk.lx}" y="${tk.ly}" text-anchor="middle" fill="${theme.ink}" fill-opacity="${tk.lit ? 0.72 : 0.34}" font-family="system-ui, sans-serif" font-size="9.5" letter-spacing="1">${tk.degLabel}</text>`
         : "";
       return line + lbl;
     })
@@ -205,7 +203,7 @@ export function serializeKineticOrbSvg(
   const trailsXml = snap.orbiters
     .map(
       (orb) =>
-        `    <path d="${orb.trailPath}" fill="none" stroke="${orb.fill}" stroke-width="3.2" stroke-opacity="0.34" stroke-linecap="round" />`,
+        `    <path d="${orb.trailPath}" fill="none" stroke="${orb.fill}" stroke-width="2" stroke-opacity="0.22" stroke-linecap="round" />`,
     )
     .join("\n");
 
@@ -225,19 +223,23 @@ export function serializeKineticOrbSvg(
     `      <stop offset="100%" stop-color="${theme.skyTop}" />`,
     `    </radialGradient>`,
     `    <radialGradient id="core-corona" cx="50%" cy="50%" r="50%">`,
-    `      <stop offset="0%" stop-color="${theme.accentLight}" stop-opacity="0.72" />`,
-    `      <stop offset="42%" stop-color="${theme.accent}" stop-opacity="0.28" />`,
+    `      <stop offset="0%" stop-color="${theme.accentLight}" stop-opacity="0.58" />`,
+    `      <stop offset="42%" stop-color="${theme.accentMid}" stop-opacity="0.22" />`,
     `      <stop offset="100%" stop-color="${theme.accent}" stop-opacity="0" />`,
     `    </radialGradient>`,
     `    <linearGradient id="arc-grad" x1="0%" y1="0%" x2="100%" y2="100%">`,
-    `      <stop offset="0%" stop-color="${theme.secondary}" />`,
-    `      <stop offset="55%" stop-color="${theme.accent}" />`,
-    `      <stop offset="100%" stop-color="${theme.accentLight}" />`,
+    `      <stop offset="0%" stop-color="${theme.accentLight}" />`,
+    `      <stop offset="50%" stop-color="${theme.accentMid}" />`,
+    `      <stop offset="100%" stop-color="${theme.secondary}" />`,
     `    </linearGradient>`,
     `    <filter id="kinetic-gooey" x="-25%" y="-25%" width="150%" height="150%">`,
     `      <feGaussianBlur in="SourceGraphic" stdDeviation="${snap.blurStdDev}" result="blur" />`,
     `      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />`,
-    `      <feComposite in="SourceGraphic" in2="goo" operator="atop" />`,
+    `      <feSpecularLighting in="goo" surfaceScale="4" specularConstant="0.72" specularExponent="22" lighting-color="#FFFBEB" result="spec">`,
+    `        <fePointLight x="${snap.cx - 90}" y="${snap.cy - 110}" z="190" />`,
+    `      </feSpecularLighting>`,
+    `      <feComposite in="spec" in2="goo" operator="in" result="specClip" />`,
+    `      <feComposite in="goo" in2="specClip" operator="arithmetic" k1="0" k2="1" k3="0.55" k4="0" />`,
     `    </filter>`,
     `  </defs>`,
     `  <rect width="${snap.width}" height="${snap.height}" fill="url(#stage-glow)" />`,
@@ -253,13 +255,13 @@ export function serializeKineticOrbSvg(
     `      <circle data-core="true" cx="${snap.cx}" cy="${snap.cy}" r="${snap.coreRadius}" fill="${theme.accent}" />`,
     orbitersXml,
     `    </g>`,
-    `    <circle cx="${snap.cx}" cy="${snap.cy}" r="30" fill="${theme.skyTop}" fill-opacity="0.86" stroke="${theme.accentLight}" stroke-opacity="0.55" stroke-width="1" />`,
+    `    <circle cx="${snap.cx}" cy="${snap.cy}" r="24" fill="${theme.skyTop}" fill-opacity="0.58" stroke="${theme.accentLight}" stroke-opacity="0.28" stroke-width="0.7" />`,
     `  </g>`,
     `  <g data-layer="progress-hud" visibility="${layers["progress-hud"] ? "visible" : "hidden"}">`,
-    `    <circle cx="${snap.cx}" cy="${snap.cy}" r="${PROGRESS_RADIUS}" fill="none" stroke="#1E293B" stroke-width="4.5" />`,
-    `    <circle data-progress-ring="true" cx="${snap.cx}" cy="${snap.cy}" r="${PROGRESS_RADIUS}" fill="none" stroke="url(#arc-grad)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${snap.dashArray}" stroke-dashoffset="${snap.dashOffset}" transform="rotate(-90 ${snap.cx} ${snap.cy})" />`,
-    `    <circle cx="${snap.tipX}" cy="${snap.tipY}" r="5" fill="${theme.accentLight}" />`,
-    `    <text x="${snap.cx}" y="${snap.cy + 5}" text-anchor="middle" fill="#F8FAFC" font-family="monospace" font-size="14" font-weight="600">${progressPct.toFixed(0)}%</text>`,
+    `    <circle cx="${snap.cx}" cy="${snap.cy}" r="${PROGRESS_RADIUS}" fill="none" stroke="${theme.ink}" stroke-opacity="0.14" stroke-width="2.5" />`,
+    `    <circle data-progress-ring="true" cx="${snap.cx}" cy="${snap.cy}" r="${PROGRESS_RADIUS}" fill="none" stroke="url(#arc-grad)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${snap.dashArray}" stroke-dashoffset="${snap.dashOffset}" transform="rotate(-90 ${snap.cx} ${snap.cy})" />`,
+    `    <circle cx="${snap.tipX}" cy="${snap.tipY}" r="3.8" fill="#FFFFFF" />`,
+    `    <text x="${snap.cx}" y="${snap.cy + 4.5}" text-anchor="middle" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="13.5" font-weight="500">${progressPct.toFixed(0)}%</text>`,
     `  </g>`,
     `</svg>`,
   ].join("\n");

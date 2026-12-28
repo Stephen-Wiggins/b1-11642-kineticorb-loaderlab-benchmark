@@ -8,8 +8,8 @@ export interface PaletteTheme {
   skyTop: string;
   skyMid: string;
   skyBottom: string;
-  glowCore: string;
   accent: string;
+  accentMid: string;
   accentLight: string;
   secondary: string;
   tertiary: string;
@@ -23,6 +23,7 @@ export interface PresetConfig {
   bg: string;
   bgInner: string;
   accent: string;
+  accentMid: string;
   accentLight: string;
   secondary: string;
   tertiary: string;
@@ -36,65 +37,65 @@ export const DURATION_SEC = 8.0;
 export const STAGE_WIDTH = 1200;
 export const STAGE_HEIGHT = 740;
 export const STAGE_CX = 600;
-export const STAGE_CY = 362;
+export const STAGE_CY = 366;
 export const PROGRESS_RADIUS = 168;
 export const PROGRESS_CIRCUMFERENCE = Number((2 * Math.PI * PROGRESS_RADIUS).toFixed(4));
 
 export const PALETTES: PaletteTheme[] = [
   {
     id: "eclipse",
-    label: "日食曜石",
+    label: "Amber Obsidian",
     swatch: "#F97316",
     skyTop: "#0B0A14",
-    skyMid: "#141226",
-    skyBottom: "#07060D",
-    glowCore: "#2A1812",
-    accent: "#F97316",
+    skyMid: "#171429",
+    skyBottom: "#06050B",
+    accent: "#EA580C",
+    accentMid: "#F97316",
     accentLight: "#FED7AA",
-    secondary: "#22D3EE",
-    tertiary: "#A78BFA",
+    secondary: "#38BDF8",
+    tertiary: "#FDBA74",
     ink: "#E2E8F0",
   },
   {
     id: "tideline",
-    label: "深海钴青",
-    swatch: "#22D3EE",
-    skyTop: "#06121A",
-    skyMid: "#0B2433",
-    skyBottom: "#040D13",
-    glowCore: "#0E2D38",
-    accent: "#22D3EE",
-    accentLight: "#CFFAFE",
-    secondary: "#F97316",
-    tertiary: "#38BDF8",
+    label: "Glacier Titanium",
+    swatch: "#38BDF8",
+    skyTop: "#07111A",
+    skyMid: "#0E2336",
+    skyBottom: "#040A10",
+    accent: "#0284C7",
+    accentMid: "#38BDF8",
+    accentLight: "#E0F2FE",
+    secondary: "#F59E0B",
+    tertiary: "#7DD3FC",
     ink: "#E0F2FE",
   },
   {
     id: "solaris",
-    label: "熔金日冕",
-    swatch: "#FBBF24",
+    label: "Champagne Gold",
+    swatch: "#F59E0B",
     skyTop: "#110B07",
-    skyMid: "#23150E",
-    skyBottom: "#0A0604",
-    glowCore: "#361C0E",
-    accent: "#F59E0B",
+    skyMid: "#24170F",
+    skyBottom: "#090604",
+    accent: "#D97706",
+    accentMid: "#F59E0B",
     accentLight: "#FEF3C7",
     secondary: "#FB7185",
-    tertiary: "#38BDF8",
+    tertiary: "#FDE68A",
     ink: "#FEF3C7",
   },
   {
     id: "violet",
-    label: "极光紫晶",
-    swatch: "#C084FC",
-    skyTop: "#0B0816",
-    skyMid: "#1A1233",
-    skyBottom: "#07050F",
-    glowCore: "#281542",
-    accent: "#C084FC",
+    label: "Amethyst Chrome",
+    swatch: "#A855F7",
+    skyTop: "#0B0815",
+    skyMid: "#1C1333",
+    skyBottom: "#06040C",
+    accent: "#9333EA",
+    accentMid: "#C084FC",
     accentLight: "#F3E8FF",
     secondary: "#2DD4BF",
-    tertiary: "#F472B6",
+    tertiary: "#E9D5FF",
     ink: "#F3E8FF",
   },
 ];
@@ -103,60 +104,64 @@ export const PRESETS: PresetConfig[] = [
   {
     id: "atomic-fusion",
     label: "Atomic Fusion",
-    subtitle: "MAGNETIC CONFINEMENT · KEPLERIAN FERROFLUID",
+    subtitle: "MAGNETIC CONFINEMENT · MOLTEN FERROFLUID",
     bg: "#0B0A14",
-    bgInner: "#181530",
-    accent: "#F97316",
-    accentLight: "#FDE68A",
-    secondary: "#22D3EE",
-    tertiary: "#A78BFA",
+    bgInner: "#171429",
+    accent: "#EA580C",
+    accentMid: "#F97316",
+    accentLight: "#FED7AA",
+    secondary: "#38BDF8",
+    tertiary: "#FDBA74",
     stdDeviation: 9,
-    coreBaseRadius: 42,
+    coreBaseRadius: 44,
     tiltDegs: [-24, 36, 96],
     phaseLabel: (t) => (t < 1.6 ? "Nucleation" : t < 4.0 ? "Orbit Lock" : t < 6.4 ? "Gooey Merge" : "Plasma Steady"),
   },
   {
     id: "gooey-droplets",
     label: "Gooey Droplets",
-    subtitle: "MENISCUS COALESCENCE · COUPLED LIQUID BRIDGES",
+    subtitle: "SURFACE TENSION · LIQUID MERCURY COALESCENCE",
     bg: "#120C18",
-    bgInner: "#271238",
-    accent: "#FB7185",
-    accentLight: "#FDE047",
-    secondary: "#C084FC",
-    tertiary: "#22D3EE",
+    bgInner: "#261233",
+    accent: "#E11D48",
+    accentMid: "#FB7185",
+    accentLight: "#FFE4E6",
+    secondary: "#F59E0B",
+    tertiary: "#FDA4AF",
     stdDeviation: 11,
-    coreBaseRadius: 46,
+    coreBaseRadius: 48,
     tiltDegs: [-12, 48, 108],
     phaseLabel: (t) => (t < 2.0 ? "Surface Tension" : t < 4.5 ? "Bridge Pinch" : t < 6.8 ? "Coalesce" : "Droplet Hold"),
   },
   {
     id: "orbit-calibration",
     label: "Orbit Calibration",
-    subtitle: "VERNIER GIMBAL LOCK · HARMONIC CADENCE",
+    subtitle: "PRECISION GIMBAL · HARMONIC PHASE LOCK",
     bg: "#09131C",
-    bgInner: "#0F273B",
-    accent: "#22D3EE",
-    accentLight: "#E0F2FE",
+    bgInner: "#0F263B",
+    accent: "#0284C7",
+    accentMid: "#22D3EE",
+    accentLight: "#CFFAFE",
     secondary: "#F97316",
-    tertiary: "#34D399",
+    tertiary: "#7DD3FC",
     stdDeviation: 7,
-    coreBaseRadius: 38,
+    coreBaseRadius: 40,
     tiltDegs: [0, 60, 120],
     phaseLabel: (t) => (t < 2.0 ? "Axis Zero" : t < 4.0 ? "Harmonic Sweep" : t < 6.4 ? "Lock Step" : "Calibrated"),
   },
   {
     id: "plasma-vortex",
     label: "Plasma Vortex",
-    subtitle: "ARCHIMEDEAN FLUX · CENTRIPETAL MERGE",
+    subtitle: "CENTRIPETAL SPIRAL · CORONA TORUS",
     bg: "#150D12",
-    bgInner: "#331222",
-    accent: "#F43F5E",
-    accentLight: "#FDE68A",
+    bgInner: "#301221",
+    accent: "#C026D3",
+    accentMid: "#F43F5E",
+    accentLight: "#FCE7F3",
     secondary: "#FB923C",
-    tertiary: "#2DD4BF",
+    tertiary: "#F0ABFC",
     stdDeviation: 10,
-    coreBaseRadius: 44,
+    coreBaseRadius: 45,
     tiltDegs: [-36, 24, 84],
     phaseLabel: (t) => (t < 1.8 ? "Ignite" : t < 4.2 ? "Vortex Spin" : t < 6.5 ? "Flux Surge" : "Core Peak"),
   },
@@ -198,6 +203,7 @@ export function resolvePalette(presetId: PresetId, paletteId: PaletteId): Palett
       skyTop: preset.bg,
       skyMid: preset.bgInner,
       accent: preset.accent,
+      accentMid: preset.accentMid,
       accentLight: preset.accentLight,
       secondary: preset.secondary,
       tertiary: preset.tertiary,
@@ -217,32 +223,28 @@ export function computeOrbiterPosition(
   presetId: PresetId,
   theme: PaletteTheme,
 ): { x: number; y: number; r: number; fill: string; trailPath: string } {
-  // Position satellites tightly inside & around the core meniscus zone (46..138px)
-  // so feGaussianBlur + feColorMatrix visibly forms molten liquid necks & merges.
   const basePhase = seededUnit(seed, orbitIndex * 7 + electronIndex) * Math.PI * 2;
   const rotSign = orbitIndex % 2 === 0 ? 1 : -1;
 
   const sampleAt = (tt: number) => {
     const u = tt / DURATION_SEC;
     if (presetId === "gooey-droplets") {
-      // Paired ferrofluid pearls pinching into and out of the central core
-      const angle = basePhase * 0.45 + orbitIndex * ((Math.PI * 2) / 3) + u * Math.PI * 2 + Math.floor(electronIndex / 2) * 0.55;
-      const pairOffset = (electronIndex % 2 === 0 ? -0.18 : 0.18) + 0.12 * Math.sin(u * Math.PI * 4 + orbitIndex);
-      const radialWave = 64 + 48 * (0.5 + 0.5 * Math.sin(u * Math.PI * 4 + orbitIndex * 2.1 + electronIndex * 0.7));
+      const angle = basePhase * 0.4 + orbitIndex * ((Math.PI * 2) / 3) + u * Math.PI * 2 + Math.floor(electronIndex / 2) * 0.52;
+      const pairOffset = (electronIndex % 2 === 0 ? -0.16 : 0.16) + 0.1 * Math.sin(u * Math.PI * 4 + orbitIndex);
+      const radialWave = 62 + 44 * (0.5 + 0.5 * Math.sin(u * Math.PI * 4 + orbitIndex * 2.1 + electronIndex * 0.7));
       const a = angle + pairOffset;
       return {
         x: Number((cx + Math.cos(a) * radialWave).toFixed(2)),
-        y: Number((cy + Math.sin(a) * (radialWave * 0.86)).toFixed(2)),
+        y: Number((cy + Math.sin(a) * (radialWave * 0.88)).toFixed(2)),
         theta: a,
-        prox: 1 - (radialWave - 64) / 48,
+        prox: 1 - (radialWave - 62) / 44,
       };
     }
 
     if (presetId === "orbit-calibration") {
-      // Crisp symmetric gimbal ellipses aligned strictly to 0/60/120 deg planes
-      const theta = (electronIndex / 4) * Math.PI * 2 + basePhase * 0.25 + u * Math.PI * 2 * (orbitIndex === 1 ? -1 : 1);
+      const theta = (electronIndex / 4) * Math.PI * 2 + basePhase * 0.22 + u * Math.PI * 2 * (orbitIndex === 1 ? -1 : 1);
       const rad = (tiltDeg * Math.PI) / 180;
-      const rx = 128 - orbitIndex * 10;
+      const rx = 122 - orbitIndex * 10;
       const ry = 54 + orbitIndex * 6;
       const lx = Math.cos(theta) * rx;
       const ly = Math.sin(theta) * ry;
@@ -250,39 +252,37 @@ export function computeOrbiterPosition(
         x: Number((cx + lx * Math.cos(rad) - ly * Math.sin(rad)).toFixed(2)),
         y: Number((cy + lx * Math.sin(rad) + ly * Math.cos(rad)).toFixed(2)),
         theta,
-        prox: 0.4 + 0.4 * Math.abs(Math.sin(theta)),
+        prox: 0.45 + 0.35 * Math.abs(Math.sin(theta)),
       };
     }
 
     if (presetId === "plasma-vortex") {
-      // Centripetal logarithmic vortex plunging repeatedly across the central plasma well
-      const spiralPhase = basePhase + electronIndex * (Math.PI / 2) + u * Math.PI * 4 * (1 + orbitIndex * 0.25);
-      const plunge = 52 + 86 * (0.5 - 0.5 * Math.cos(u * Math.PI * 4 + orbitIndex * 1.4 + electronIndex * 0.9));
-      const rad = ((tiltDeg + tt * 12 * rotSign) * Math.PI) / 180;
+      const spiralPhase = basePhase + electronIndex * (Math.PI / 2) + u * Math.PI * 4 * (1 + orbitIndex * 0.22);
+      const plunge = 50 + 82 * (0.5 - 0.5 * Math.cos(u * Math.PI * 4 + orbitIndex * 1.4 + electronIndex * 0.9));
+      const rad = ((tiltDeg + tt * 10 * rotSign) * Math.PI) / 180;
       const lx = Math.cos(spiralPhase) * plunge;
-      const ly = Math.sin(spiralPhase) * plunge * 0.78;
+      const ly = Math.sin(spiralPhase) * plunge * 0.82;
       return {
         x: Number((cx + lx * Math.cos(rad) - ly * Math.sin(rad)).toFixed(2)),
         y: Number((cy + lx * Math.sin(rad) + ly * Math.cos(rad)).toFixed(2)),
         theta: spiralPhase,
-        prox: 1 - (plunge - 52) / 86,
+        prox: 1 - (plunge - 50) / 82,
       };
     }
 
-    // Default: "atomic-fusion" — harmonic precessing ferrofluid containment orbits
-    const rx = 112 + orbitIndex * 14;
+    const rx = 104 + orbitIndex * 13;
     const ry = 52 + (orbitIndex % 2) * 14;
-    const freq = (orbitIndex + 1) * 0.75 + electronIndex * 0.12;
-    const rad = ((tiltDeg + tt * 6 * rotSign) * Math.PI) / 180;
+    const freq = (orbitIndex + 1) * 0.72 + electronIndex * 0.12;
+    const rad = ((tiltDeg + tt * 5.5 * rotSign) * Math.PI) / 180;
     const theta = basePhase + u * Math.PI * 2 * freq;
-    const pinch = 0.68 + 0.36 * Math.sin(theta * 2 + tt * 1.25);
+    const pinch = 0.66 + 0.34 * Math.sin(theta * 2 + tt * 1.2);
     const lx = Math.cos(theta) * rx * pinch;
     const ly = Math.sin(theta) * ry * pinch;
     return {
       x: Number((cx + lx * Math.cos(rad) - ly * Math.sin(rad)).toFixed(2)),
       y: Number((cy + lx * Math.sin(rad) + ly * Math.cos(rad)).toFixed(2)),
       theta,
-      prox: Math.max(0, 1 - (pinch - 0.32) / 0.72),
+      prox: Math.max(0, 1 - (pinch - 0.32) / 0.68),
     };
   };
 
@@ -293,22 +293,23 @@ export function computeOrbiterPosition(
 
   const baseR =
     presetId === "gooey-droplets"
-      ? 16.5
+      ? 18
       : presetId === "orbit-calibration"
-        ? 11.5
+        ? 12.5
         : presetId === "plasma-vortex"
-          ? 14.0
-          : 13.5;
+          ? 15.5
+          : 15.0;
   const r = Number(
-    (baseR + head.prox * 5.2 + 2.5 * Math.sin(head.theta + t) + (electronIndex === 0 ? 3.5 : 0)).toFixed(2),
+    (baseR + head.prox * 5.5 + 2.4 * Math.sin(head.theta + t) + (electronIndex === 0 ? 3.5 : 0)).toFixed(2),
   );
 
+  // Unified harmonized tonal colors so gooey fluid melts luxuriously without flat primary color clashing
   const fill =
     electronIndex === 0
       ? theme.accentLight
       : (orbitIndex + electronIndex) % 2 === 0
-        ? theme.accent
-        : theme.secondary;
+        ? theme.accentMid
+        : theme.tertiary;
 
   return { x: head.x, y: head.y, r, fill, trailPath };
 }
