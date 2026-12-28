@@ -1,0 +1,44 @@
+{
+  "benchmarkId": "11642",
+  "problemCode": "02631",
+  "brand": "KineticOrb LoaderLab #11642",
+  "seed": 203442,
+  "alternativeSeeds": [108, 42],
+  "durationSec": 8.0,
+  "viewBox": { "width": 800, "height": 540, "cx": 400, "cy": 268 },
+  "progressRingRadius": 168,
+  "gooeyFilter": {
+    "id": "kinetic-gooey",
+    "region": { "x": "-25%", "y": "-25%", "width": "150%", "height": "150%" },
+    "colorMatrix": "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
+  },
+  "palette": {
+    "headerBg": "#12111D",
+    "headerFg": "#F8FAFC",
+    "pageBg": "#0B0A14",
+    "panelBg": "#161526",
+    "accentAmber": "#F97316",
+    "accentCyan": "#22D3EE",
+    "textPrimary": "#F1F5F9",
+    "textMuted": "#CBD5E1"
+  },
+  "presets": [
+    { "id": "atomic-fusion", "label": "Atomic Fusion", "bg": "#0B0A14", "stdDeviation": 9, "droplets": 12, "orbits": 3 },
+    { "id": "gooey-droplets", "label": "Gooey Droplets", "bg": "#120C18", "stdDeviation": 11, "droplets": 12, "orbits": 3 },
+    { "id": "orbit-calibration", "label": "Orbit Calibration", "bg": "#09131C", "stdDeviation": 7, "droplets": 12, "orbits": 3 },
+    { "id": "plasma-vortex", "label": "Plasma Vortex", "bg": "#150D12", "stdDeviation": 10, "droplets": 12, "orbits": 3 }
+  ],
+  "layers": ["field", "gooey-orbits", "progress-hud"],
+  "bookmarks": [
+    { "id": "bm-0", "label": "0% Init", "t": 0.0, "progress": 0 },
+    { "id": "bm-1", "label": "20% Sync", "t": 1.6, "progress": 20 },
+    { "id": "bm-2", "label": "50% Half-Arc", "t": 4.0, "progress": 50 },
+    { "id": "bm-3", "label": "80% Merge", "t": 6.4, "progress": 80 },
+    { "id": "bm-4", "label": "100% Lock", "t": 8.0, "progress": 100 }
+  ],
+  "verificationVectors": [
+    { "name": "baseline", "seed": 203442, "preset": "atomic-fusion", "t": 2.0, "progress": 50 },
+    { "name": "filter_bounds_boundary", "seed": 108, "preset": "gooey-droplets", "minRegionPercent": 150, "maxBlurStdDev": 11 },
+    { "name": "reduced_motion_reset", "seed": 42, "reducedMotion": true, "expectedPlaying": false, "expectedT": 0.0 }
+  ]
+}

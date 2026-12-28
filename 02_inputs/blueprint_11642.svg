@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" width="800" height="540">
+  <rect width="800" height="540" fill="#0B0A14"/>
+  <g stroke="#292646" stroke-width="1" fill="none">
+    <circle cx="400" cy="268" r="168" stroke="#F97316" stroke-dasharray="10 6"/>
+    <circle cx="400" cy="268" r="126"/>
+    <ellipse cx="400" cy="268" rx="142" ry="56" transform="rotate(-24 400 268)" stroke="#22D3EE"/>
+    <ellipse cx="400" cy="268" rx="142" ry="56" transform="rotate(36 400 268)" stroke="#F97316"/>
+    <ellipse cx="400" cy="268" rx="142" ry="56" transform="rotate(96 400 268)" stroke="#A78BFA"/>
+  </g>
+  <circle cx="400" cy="268" r="36" fill="#F97316" opacity="0.8"/>
+  <text x="400" y="486" text-anchor="middle" fill="#CBD5E1" font-family="monospace" font-size="14">BLUEPRINT 11642 · KineticOrb LoaderLab · 3 Orbits + Gooey Core + R168 Progress Arc</text>
+</svg>

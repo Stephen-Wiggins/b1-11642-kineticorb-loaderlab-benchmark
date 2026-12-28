@@ -1,0 +1,23 @@
+{
+  "benchmarkId": "11642",
+  "brand": "KineticOrb LoaderLab #11642",
+  "spec_sha256": "a0e782971b3cdefc63c79cc0650e568a3d93a4f7c769c4bc7bbc5a572879bad4",
+  "blueprint_sha256": "f7181f73f17ab5269bae18893ce6bf8b10d25bd29443236336cdc072790252ba",
+  "sha256sums_valid": true,
+  "gpl_violations": [],
+  "external_url_violations": [],
+  "secret_violations": [],
+  "privacy_flags": [],
+  "peers": [
+    {
+      "gameId": "11651-kineticpulse",
+      "sha256": "b1_11651_orbital_reference"
+    },
+    {
+      "gameId": "11645-geometricfold",
+      "sha256": "d3b39138acf5b738e82647578e1f7bf197b184d2fe4ce8925b96645ace1fa1e0"
+    }
+  ],
+  "unique": true,
+  "checked_at": "2026-12-28T12:04:14.530Z"
+}

@@ -1,0 +1,189 @@
+{
+  "benchmark": "B1-11642 KineticOrb LoaderLab",
+  "total": 36,
+  "passed": 36,
+  "failed": 0,
+  "all_passed": true,
+  "results": [
+    {
+      "id": "Q-10",
+      "status": "PASS",
+      "detail": "inputsChecksumMatch=true"
+    },
+    {
+      "id": "Q-09",
+      "status": "PASS",
+      "detail": "tscAndViteBuildExit0=true"
+    },
+    {
+      "id": "V-01",
+      "status": "PASS",
+      "detail": "hdrBg=rgb(18, 17, 29)"
+    },
+    {
+      "id": "V-08",
+      "status": "PASS",
+      "detail": "borderTop=rgb(249, 115, 22)"
+    },
+    {
+      "id": "V-02",
+      "status": "PASS",
+      "detail": "hud=t=2.0s / 8.0s/Layers: 3 / 3/Progress: 50%"
+    },
+    {
+      "id": "V-03",
+      "status": "PASS",
+      "detail": "filter={\"x\":\"-25%\",\"y\":\"-25%\",\"w\":\"150%\",\"h\":\"150%\"}"
+    },
+    {
+      "id": "V-04",
+      "status": "PASS",
+      "detail": "orbiters=12"
+    },
+    {
+      "id": "Q-02",
+      "status": "PASS",
+      "detail": "orbiters=12"
+    },
+    {
+      "id": "V-05",
+      "status": "PASS",
+      "detail": "hotspots=2"
+    },
+    {
+      "id": "V-09",
+      "status": "PASS",
+      "detail": "bookmarks=5"
+    },
+    {
+      "id": "V-12",
+      "status": "PASS",
+      "detail": "hdr=17.86:1, body=17.95:1"
+    },
+    {
+      "id": "V-10",
+      "status": "PASS",
+      "detail": "1440=1440, 1280=1280"
+    },
+    {
+      "id": "F-14",
+      "status": "PASS",
+      "detail": "cx:355.38->519.01->503.77->286.24, exact=true"
+    },
+    {
+      "id": "F-13",
+      "status": "PASS",
+      "detail": "s203442=519.01, s108=516.33, bg=rgb(18, 12, 24)"
+    },
+    {
+      "id": "Q-05",
+      "status": "PASS",
+      "detail": "C=1055.5751, off0=1055.5751, off50=527.7876, off100=0"
+    },
+    {
+      "id": "Q-03",
+      "status": "PASS",
+      "detail": "first=Phase: Nucleation"
+    },
+    {
+      "id": "Q-04",
+      "status": "PASS",
+      "detail": "last=Phase: Plasma Steady, pct=100%"
+    },
+    {
+      "id": "F-04",
+      "status": "PASS",
+      "detail": "bmLast=Phase: Plasma Steady"
+    },
+    {
+      "id": "F-05",
+      "status": "PASS",
+      "detail": "Phase: Nucleation->Phase: Plasma Steady"
+    },
+    {
+      "id": "F-02",
+      "status": "PASS",
+      "detail": "afterReset=t=0.0s / 8.0s"
+    },
+    {
+      "id": "F-01",
+      "status": "PASS",
+      "detail": "clk600ms_1x=0.6s"
+    },
+    {
+      "id": "F-03",
+      "status": "PASS",
+      "detail": "speed=Speed: 2x, 1x=0.6s, 2x=1.2s"
+    },
+    {
+      "id": "F-06",
+      "status": "PASS",
+      "detail": "hs1=SVG Gooey Filter · feGaussianBlur + feColorMatrix（±25% 安全区域防 SwiftShader 截断）"
+    },
+    {
+      "id": "F-07",
+      "status": "PASS",
+      "detail": "hs2=Progress Ring · R=168 周长映射 stroke-dashoffset（50% 严格等于半圆周长）"
+    },
+    {
+      "id": "F-08",
+      "status": "PASS",
+      "detail": "l0Hidden=true"
+    },
+    {
+      "id": "F-09",
+      "status": "PASS",
+      "detail": "l1Hidden=true"
+    },
+    {
+      "id": "F-10",
+      "status": "PASS",
+      "detail": "l2Hidden=true"
+    },
+    {
+      "id": "V-07",
+      "status": "PASS",
+      "detail": "all 3 layers hidden cleanly"
+    },
+    {
+      "id": "Q-06",
+      "status": "PASS",
+      "detail": "hud=Layers: 0 / 3"
+    },
+    {
+      "id": "F-11",
+      "status": "PASS",
+      "detail": "file=kineticorb-11642-atomic-fusion.svg, exact=true"
+    },
+    {
+      "id": "Q-07",
+      "status": "PASS",
+      "detail": "bytes=3243, exact=true"
+    },
+    {
+      "id": "V-06",
+      "status": "PASS",
+      "detail": "reduced=Reduced Motion: ON"
+    },
+    {
+      "id": "F-12",
+      "status": "PASS",
+      "detail": "playDisabled=true"
+    },
+    {
+      "id": "V-11",
+      "status": "PASS",
+      "detail": "mobSW=390/390"
+    },
+    {
+      "id": "Q-08",
+      "status": "PASS",
+      "detail": "desk1440=1440, desk1280=1280, mob=390"
+    },
+    {
+      "id": "Q-01",
+      "status": "PASS",
+      "detail": "consoleErr=0, pageErr=0"
+    }
+  ]
+}
