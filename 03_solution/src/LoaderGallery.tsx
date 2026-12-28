@@ -54,15 +54,15 @@ const LAYER_META: Array<{ id: LayerKey; label: string }> = [
 const HOTSPOTS = [
   {
     id: "hs1",
-    x: 44,
-    y: 656,
+    x: 28,
+    y: 528,
     label: "A · GOOEY FILTER",
-    text: "SVG Gooey Filter · feGaussianBlur + feColorMatrix（±25% 安全边界，双层光学熔芯耦合）",
+    text: "SVG Gooey Filter · feGaussianBlur + feColorMatrix + Smooth Bump Specular（±25% 安全边界，立体液态高光）",
   },
   {
     id: "hs2",
-    x: 918,
-    y: 656,
+    x: 626,
+    y: 528,
     label: "B · R168 ARC",
     text: "Progress Ring · R=168 周长映射 stroke-dashoffset（50% 严格等于半圆周长 C/2）",
   },
@@ -139,17 +139,18 @@ export const LoaderGallery: React.FC = () => {
 
     const effectiveT = reducedMotion ? 0 : t;
 
-    const sky = ctx.createRadialGradient(STAGE_CX, STAGE_CY, 30, STAGE_CX, STAGE_CY, 720);
+    const sky = ctx.createRadialGradient(STAGE_CX, STAGE_CY, 28, STAGE_CX, STAGE_CY, 480);
     sky.addColorStop(0, theme.skyMid);
-    sky.addColorStop(0.55, theme.skyTop);
+    sky.addColorStop(0.58, theme.skyTop);
     sky.addColorStop(1, theme.skyBottom);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
 
-    const pulse = reducedMotion ? 0 : Math.sin(effectiveT * 1.4) * 8;
-    const bloom = ctx.createRadialGradient(STAGE_CX, STAGE_CY, 12, STAGE_CX, STAGE_CY, 220 + pulse);
-    bloom.addColorStop(0, `${theme.accentLight}20`);
-    bloom.addColorStop(0.45, `${theme.accentMid}12`);
+    // Subtle multi-ring architectural radial shimmer filling the dark stage
+    const pulse = reducedMotion ? 0 : Math.sin(effectiveT * 1.4) * 6;
+    const bloom = ctx.createRadialGradient(STAGE_CX, STAGE_CY, 14, STAGE_CX, STAGE_CY, 235 + pulse);
+    bloom.addColorStop(0, `${theme.accentLight}24`);
+    bloom.addColorStop(0.45, `${theme.accentMid}14`);
     bloom.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = bloom;
     ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
@@ -287,13 +288,8 @@ export const LoaderGallery: React.FC = () => {
             >
               <defs>
                 <radialGradient id="core-corona" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor={theme.accentLight} stopOpacity={0.46} />
-                  <stop offset="48%" stopColor={theme.accentMid} stopOpacity={0.16} />
-                  <stop offset="100%" stopColor={theme.accent} stopOpacity={0} />
-                </radialGradient>
-                <radialGradient id="core-sheen" cx="44%" cy="38%" r="56%">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.62} />
-                  <stop offset="45%" stopColor={theme.accentLight} stopOpacity={0.2} />
+                  <stop offset="0%" stopColor={theme.accentLight} stopOpacity={0.5} />
+                  <stop offset="46%" stopColor={theme.accentMid} stopOpacity={0.18} />
                   <stop offset="100%" stopColor={theme.accent} stopOpacity={0} />
                 </radialGradient>
                 <linearGradient id="arc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -302,12 +298,13 @@ export const LoaderGallery: React.FC = () => {
                   <stop offset="100%" stopColor={theme.secondary} />
                 </linearGradient>
                 <filter id="arc-glow" x="-25%" y="-25%" width="150%" height="150%">
-                  <feGaussianBlur stdDeviation="2.2" result="blur" />
+                  <feGaussianBlur stdDeviation="2.4" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
                     <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
+                {/* C-infinity smooth height-map specular lighting clipped strictly onto gooey liquid silhouette */}
                 <filter
                   id="kinetic-gooey"
                   data-testid="gooey-filter"
@@ -323,13 +320,26 @@ export const LoaderGallery: React.FC = () => {
                     values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"
                     result="goo"
                   />
-                  <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+                  <feGaussianBlur in="goo" stdDeviation="8.5" result="softBump" />
+                  <feSpecularLighting
+                    in="softBump"
+                    surfaceScale={10}
+                    specularConstant={1.15}
+                    specularExponent={26}
+                    lightingColor={theme.lightTint}
+                    result="spec"
+                  >
+                    <fePointLight x={snap.cx - 85} y={snap.cy - 95} z={170} />
+                  </feSpecularLighting>
+                  <feComposite in="spec" in2="goo" operator="in" result="litSpec" />
+                  <feComposite in="SourceGraphic" in2="goo" operator="atop" result="body" />
+                  <feComposite in="body" in2="litSpec" operator="arithmetic" k1={0} k2={1} k3={0.65} k4={0} />
                 </filter>
               </defs>
 
               <g data-layer="field" visibility={layers.field ? "visible" : "hidden"}>
-                <line x1={180} y1={snap.cy} x2={STAGE_WIDTH - 180} y2={snap.cy} stroke={theme.ink} strokeOpacity={0.045} strokeWidth={0.6} />
-                <line x1={snap.cx} y1={60} x2={snap.cx} y2={STAGE_HEIGHT - 60} stroke={theme.ink} strokeOpacity={0.045} strokeWidth={0.6} />
+                <line x1={40} y1={snap.cy} x2={STAGE_WIDTH - 40} y2={snap.cy} stroke={theme.ink} strokeOpacity={0.055} strokeWidth={0.65} />
+                <line x1={snap.cx} y1={28} x2={snap.cx} y2={STAGE_HEIGHT - 28} stroke={theme.ink} strokeOpacity={0.055} strokeWidth={0.65} />
                 {snap.fieldRings.map((fr) => (
                   <circle
                     key={fr.r}
@@ -351,8 +361,8 @@ export const LoaderGallery: React.FC = () => {
                     r={ob.r}
                     fill="none"
                     stroke={ob.color}
-                    strokeOpacity={0.16}
-                    strokeWidth={0.85}
+                    strokeOpacity={0.22}
+                    strokeWidth={0.95}
                     strokeDasharray={ob.dash}
                     transform={`rotate(${ob.rotDeg} ${snap.cx} ${snap.cy})`}
                   />
@@ -365,8 +375,8 @@ export const LoaderGallery: React.FC = () => {
                       x2={tk.x2}
                       y2={tk.y2}
                       stroke={tk.lit ? theme.accentLight : theme.ink}
-                      strokeWidth={tk.major ? 1.1 : 0.65}
-                      strokeOpacity={tk.lit ? 0.72 : 0.14}
+                      strokeWidth={tk.major ? 1.15 : 0.7}
+                      strokeOpacity={tk.lit ? 0.78 : 0.16}
                     />
                     {tk.degLabel && (
                       <text
@@ -374,7 +384,7 @@ export const LoaderGallery: React.FC = () => {
                         y={tk.ly}
                         textAnchor="middle"
                         fill={theme.ink}
-                        fillOpacity={tk.lit ? 0.68 : 0.32}
+                        fillOpacity={tk.lit ? 0.74 : 0.36}
                         fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
                         fontSize="9.5"
                         letterSpacing="1"
@@ -388,19 +398,6 @@ export const LoaderGallery: React.FC = () => {
 
               <g data-layer="gooey-orbits" visibility={layers["gooey-orbits"] ? "visible" : "hidden"}>
                 <circle cx={snap.cx} cy={snap.cy} r={snap.coronaRadius} fill="url(#core-corona)" />
-                {snap.orbiters
-                  .filter((o) => o.orbitIndex === 2)
-                  .map((orb) => (
-                    <path
-                      key={`tr-${orb.id}`}
-                      d={orb.trailPath}
-                      fill="none"
-                      stroke={orb.fill}
-                      strokeWidth={1.4}
-                      strokeOpacity={0.28}
-                      strokeLinecap="round"
-                    />
-                  ))}
                 <g filter="url(#kinetic-gooey)">
                   <circle
                     data-core="true"
@@ -420,16 +417,15 @@ export const LoaderGallery: React.FC = () => {
                     />
                   ))}
                 </g>
-                <circle cx={snap.cx} cy={snap.cy} r={snap.coreRadius + 6} fill="url(#core-sheen)" />
                 <circle
                   cx={snap.cx}
                   cy={snap.cy}
-                  r={23}
+                  r={22}
                   fill={theme.skyTop}
                   fillOpacity={0.72}
                   stroke={theme.accentLight}
-                  strokeOpacity={0.32}
-                  strokeWidth={0.7}
+                  strokeOpacity={0.4}
+                  strokeWidth={0.75}
                 />
               </g>
 
@@ -440,8 +436,8 @@ export const LoaderGallery: React.FC = () => {
                   r={PROGRESS_RADIUS}
                   fill="none"
                   stroke={theme.ink}
-                  strokeOpacity={0.12}
-                  strokeWidth={2}
+                  strokeOpacity={0.14}
+                  strokeWidth={2.2}
                 />
                 <circle
                   data-testid="progress-ring"
@@ -451,14 +447,14 @@ export const LoaderGallery: React.FC = () => {
                   r={PROGRESS_RADIUS}
                   fill="none"
                   stroke="url(#arc-grad)"
-                  strokeWidth={2}
+                  strokeWidth={2.2}
                   strokeLinecap="round"
                   strokeDasharray={snap.dashArray}
                   strokeDashoffset={snap.dashOffset}
                   filter="url(#arc-glow)"
                   transform={`rotate(-90 ${snap.cx} ${snap.cy})`}
                 />
-                <circle cx={snap.tipX} cy={snap.tipY} r={3.4} fill="#FFFFFF" filter="url(#arc-glow)" />
+                <circle cx={snap.tipX} cy={snap.tipY} r={3.6} fill="#FFFFFF" filter="url(#arc-glow)" />
                 <text
                   data-testid="center-pct"
                   x={snap.cx}
@@ -474,37 +470,37 @@ export const LoaderGallery: React.FC = () => {
                 </text>
 
                 <text
-                  x={44}
-                  y={58}
+                  x={28}
+                  y={40}
                   fill={theme.ink}
-                  fillOpacity={0.92}
+                  fillOpacity={0.94}
                   fontFamily="Georgia, 'Times New Roman', serif"
                   fontStyle="italic"
-                  fontSize="24"
-                  letterSpacing="0.6"
+                  fontSize="21"
+                  letterSpacing="0.5"
                 >
                   {presetObj.label}
                 </text>
                 <text
-                  x={45}
-                  y={78}
+                  x={29}
+                  y={58}
                   fill={theme.ink}
-                  fillOpacity={0.42}
+                  fillOpacity={0.44}
                   fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
-                  fontSize="9.5"
-                  letterSpacing="2"
+                  fontSize="8.5"
+                  letterSpacing="1.8"
                 >
                   {presetObj.subtitle}
                 </text>
-                <g transform="translate(990, 52)">
+                <g transform="translate(684, 34)">
                   {[0, 1, 2, 3].map((dotIdx) => (
                     <circle
                       key={dotIdx}
-                      cx={dotIdx * 14}
+                      cx={dotIdx * 13}
                       cy={0}
-                      r={2.5}
+                      r={2.4}
                       fill={dotIdx <= phaseIndex ? theme.accentLight : theme.ink}
-                      fillOpacity={dotIdx <= phaseIndex ? 0.88 : 0.16}
+                      fillOpacity={dotIdx <= phaseIndex ? 0.9 : 0.18}
                     />
                   ))}
                 </g>
@@ -520,18 +516,18 @@ export const LoaderGallery: React.FC = () => {
                     style={{ cursor: "pointer" }}
                     onClick={() => setActiveHotspot(hs.id)}
                   >
-                    <rect x={hs.x - 10} y={hs.y - 12} width={132} height={24} fill="transparent" />
-                    <line x1={hs.x - 4} y1={hs.y} x2={hs.x + 4} y2={hs.y} stroke={isActive ? theme.accentLight : theme.ink} strokeOpacity={isActive ? 0.9 : 0.32} strokeWidth={1} />
-                    <line x1={hs.x} y1={hs.y - 4} x2={hs.x} y2={hs.y + 4} stroke={isActive ? theme.accentLight : theme.ink} strokeOpacity={isActive ? 0.9 : 0.32} strokeWidth={1} />
+                    <rect x={hs.x - 8} y={hs.y - 11} width={116} height={22} fill="transparent" />
+                    <line x1={hs.x - 4} y1={hs.y} x2={hs.x + 4} y2={hs.y} stroke={isActive ? theme.accentLight : theme.ink} strokeOpacity={isActive ? 0.9 : 0.34} strokeWidth={1} />
+                    <line x1={hs.x} y1={hs.y - 4} x2={hs.x} y2={hs.y + 4} stroke={isActive ? theme.accentLight : theme.ink} strokeOpacity={isActive ? 0.9 : 0.34} strokeWidth={1} />
                     <text
                       x={hs.x + 10}
-                      y={hs.y + 3.5}
+                      y={hs.y + 3}
                       fill={theme.ink}
-                      fillOpacity={isActive ? 0.9 : 0.42}
+                      fillOpacity={isActive ? 0.92 : 0.44}
                       fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
-                      fontSize="9"
+                      fontSize="8.5"
                       fontWeight={isActive ? "600" : "400"}
-                      letterSpacing="1.5"
+                      letterSpacing="1.4"
                     >
                       {hs.label}
                     </text>

@@ -68,12 +68,12 @@
     {
       "id": "F-14",
       "status": "PASS",
-      "detail": "cx:599.38->522.16->480.62->599.38, exact=true"
+      "detail": "cx:439.06->361.15->320.94->439.06, exact=true"
     },
     {
       "id": "F-13",
       "status": "PASS",
-      "detail": "s203442=522.16, s108=547.79, bg=rgb(18, 12, 24)"
+      "detail": "s203442=361.15, s108=388.25, bg=rgb(18, 12, 24)"
     },
     {
       "id": "Q-05",
@@ -118,7 +118,7 @@
     {
       "id": "F-06",
       "status": "PASS",
-      "detail": "hs1=SVG Gooey Filter · feGaussianBlur + feColorMatrix（±25% 安全边界，双层光学熔芯耦合）"
+      "detail": "hs1=SVG Gooey Filter · feGaussianBlur + feColorMatrix + Smooth Bump Specular（±25% 安全边界，立体液态高光）"
     },
     {
       "id": "F-07",
@@ -158,7 +158,7 @@
     {
       "id": "Q-07",
       "status": "PASS",
-      "detail": "bytes=17013, exact=true"
+      "detail": "bytes=16388, exact=true"
     },
     {
       "id": "V-06",

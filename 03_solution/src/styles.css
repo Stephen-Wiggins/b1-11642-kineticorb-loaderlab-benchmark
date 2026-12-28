@@ -408,8 +408,8 @@ body {
 
   .stage-card {
     flex: none;
-    aspect-ratio: 1080 / 780;
-    min-height: 310px;
+    aspect-ratio: 760 / 610;
+    min-height: 315px;
   }
 
   .floating-transport {
