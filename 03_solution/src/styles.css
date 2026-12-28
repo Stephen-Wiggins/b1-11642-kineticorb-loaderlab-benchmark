@@ -8,7 +8,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #0B0A14;
+  background-color: #07060F;
   color: #F1F5F9;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   overflow-x: hidden;
@@ -23,8 +23,8 @@ body {
 .hdr {
   background-color: #12111D;
   color: #F8FAFC;
-  border-bottom: 2px solid #F97316;
-  padding: 12px 20px;
+  border-bottom: 1px solid #292646;
+  padding: 12px 24px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -35,22 +35,34 @@ body {
 .hdr-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+}
+
+.title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .hdr-title h1 {
   margin: 0;
-  font-size: 1.12rem;
+  font-size: 1.08rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
   color: #F8FAFC;
+}
+
+.subtitle {
+  font-size: 0.78rem;
+  color: #CBD5E1;
 }
 
 .badge {
   background-color: #9A3412;
   color: #FFF7ED;
-  padding: 3px 8px;
+  padding: 4px 9px;
   border-radius: 6px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   font-family: monospace;
 }
@@ -60,17 +72,17 @@ body {
   flex-wrap: wrap;
   gap: 14px;
   font-family: monospace;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   color: #E2E8F0;
 }
 
 .workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.9fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.85fr);
   align-items: start;
   gap: 18px;
-  padding: 18px 20px;
+  padding: 18px 24px;
   max-width: 1440px;
   width: 100%;
   margin: 0 auto;
@@ -79,10 +91,11 @@ body {
 .stage-card {
   border: 1px solid #292646;
   border-top: 3px solid #F97316;
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
 }
 
 .stage-wrap {
@@ -108,51 +121,51 @@ body {
   background-color: #12111D;
   color: #E2E8F0;
   border-top: 1px solid #292646;
-  padding: 10px 14px;
-  font-size: 0.88rem;
+  padding: 10px 16px;
+  font-size: 0.86rem;
   line-height: 1.4;
 }
 
 .controls-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .ctrl-group {
-  background-color: #161526;
+  background-color: #12111D;
   border: 1px solid #292646;
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 12px 14px;
 }
 
 .ctrl-group h2 {
-  margin: 0 0 10px 0;
-  font-size: 0.9rem;
+  margin: 0 0 9px 0;
+  font-size: 0.82rem;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: #FDBA74;
 }
 
 .btn-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 7px;
 }
 
 .btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
 }
 
 .btn {
-  background-color: #1E1C34;
+  background-color: #1A182B;
   color: #F1F5F9;
-  border: 1px solid #3D3965;
+  border: 1px solid #353159;
   border-radius: 7px;
   padding: 7px 10px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -182,8 +195,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 10px;
-  font-size: 0.84rem;
+  margin-top: 9px;
+  font-size: 0.82rem;
   color: #E2E8F0;
 }
 
@@ -196,8 +209,8 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
-  font-size: 0.84rem;
+  margin-top: 9px;
+  font-size: 0.82rem;
   color: #E2E8F0;
 }
 

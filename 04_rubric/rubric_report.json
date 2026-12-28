@@ -28,7 +28,7 @@
     {
       "id": "V-02",
       "status": "PASS",
-      "detail": "hud=t=2.0s / 8.0s/Layers: 3 / 3/Progress: 50%"
+      "detail": "hud=t=2.1s / 8.0s/Layers: 3 / 3/Progress: 50%"
     },
     {
       "id": "V-03",
@@ -58,7 +58,7 @@
     {
       "id": "V-12",
       "status": "PASS",
-      "detail": "hdr=17.86:1, body=17.95:1"
+      "detail": "hdr=17.86:1, body=18.4:1"
     },
     {
       "id": "V-10",
@@ -68,12 +68,12 @@
     {
       "id": "F-14",
       "status": "PASS",
-      "detail": "cx:355.38->519.01->503.77->286.24, exact=true"
+      "detail": "cx:362.81->509.77->498.02->331.4, exact=true"
     },
     {
       "id": "F-13",
       "status": "PASS",
-      "detail": "s203442=519.01, s108=516.33, bg=rgb(18, 12, 24)"
+      "detail": "s203442=509.77, s108=507.88, bg=rgb(14, 7, 20)"
     },
     {
       "id": "Q-05",
@@ -158,7 +158,7 @@
     {
       "id": "Q-07",
       "status": "PASS",
-      "detail": "bytes=3243, exact=true"
+      "detail": "bytes=14604, exact=true"
     },
     {
       "id": "V-06",

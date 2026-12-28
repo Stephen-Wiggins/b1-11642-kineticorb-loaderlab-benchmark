@@ -38,39 +38,41 @@ declare global {
 }
 
 const LAYER_META: Array<{ id: LayerKey; label: string }> = [
-  { id: "field", label: "Field Rings & Orbits" },
-  { id: "gooey-orbits", label: "Gooey Atomic Core" },
-  { id: "progress-hud", label: "Progress Arc & HUD" },
+  { id: "field", label: "Field & Vernier" },
+  { id: "gooey-orbits", label: "Gooey Core" },
+  { id: "progress-hud", label: "Progress Arc" },
 ];
 
 const HOTSPOTS = [
   {
     id: "hs1",
-    x: 334,
-    y: 214,
+    x: 42,
+    y: 44,
+    label: "Gooey Core",
     text: "SVG Gooey Filter · feGaussianBlur + feColorMatrix（±25% 安全区域防 SwiftShader 截断）",
   },
   {
     id: "hs2",
-    x: 518,
-    y: 148,
+    x: 42,
+    y: 78,
+    label: "Arc Map",
     text: "Progress Ring · R=168 周长映射 stroke-dashoffset（50% 严格等于半圆周长）",
   },
 ] as const;
 
 export const LoaderGallery: React.FC = () => {
+  const initialReduced =
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false;
   const [preset, setPreset] = useState<PresetId>("atomic-fusion");
   const [seed, setSeed] = useState<number>(203442);
   const [t, setT] = useState<number>(2.0);
   const [progress, setProgress] = useState<number>(50);
   const [syncProgressWithTime, setSyncProgressWithTime] = useState<boolean>(false);
-  const [playing, setPlaying] = useState<boolean>(false);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(initialReduced);
+  const [playing, setPlaying] = useState<boolean>(!initialReduced);
   const [speed, setSpeed] = useState<1 | 2>(1);
-  const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
-    typeof window !== "undefined" && typeof window.matchMedia === "function"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      : false,
-  );
   const [layers, setLayers] = useState<Record<LayerKey, boolean>>({
     field: true,
     "gooey-orbits": true,
@@ -87,19 +89,26 @@ export const LoaderGallery: React.FC = () => {
 
   useEffect(() => {
     if (!playing || reducedMotion) return;
-    const id = window.setInterval(() => {
-      const dt = 0.05 * speed;
-      setT((prev) => {
-        const next = prev + dt;
-        const wrapped = next > DURATION_SEC ? next - DURATION_SEC : next;
-        const clamped = Number(wrapped.toFixed(4));
-        if (syncProgressWithTime) {
-          setProgress(Number(((clamped / DURATION_SEC) * 100).toFixed(2)));
-        }
-        return clamped;
-      });
-    }, 50);
-    return () => window.clearInterval(id);
+    let rafId = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)) * speed;
+      last = now;
+      if (dt > 0) {
+        setT((prev) => {
+          const next = prev + dt;
+          const wrapped = next > DURATION_SEC ? next - DURATION_SEC : next;
+          const clamped = Number(wrapped.toFixed(4));
+          if (syncProgressWithTime) {
+            setProgress(Number(((clamped / DURATION_SEC) * 100).toFixed(2)));
+          }
+          return clamped;
+        });
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
   }, [playing, speed, reducedMotion, syncProgressWithTime]);
 
   useEffect(() => {
@@ -108,15 +117,34 @@ export const LoaderGallery: React.FC = () => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     const effectiveT = reducedMotion ? 0 : t;
-    for (let i = 0; i < 28; i += 1) {
-      const angle = (i / 28) * Math.PI * 2 + effectiveT * 0.28 + (seed % 97) * 0.01;
-      const dist = 185 + ((i * 23 + seed) % 65);
-      const px = 400 + Math.cos(angle) * dist;
-      const py = 268 + Math.sin(angle) * dist * 0.72;
-      ctx.fillStyle = i % 2 === 0 ? "rgba(249, 115, 22, 0.22)" : "rgba(34, 211, 238, 0.22)";
+    // Ambient radial haze + sweeping polar particles
+    const grad = ctx.createRadialGradient(400, 264, 24, 400, 264, 340);
+    grad.addColorStop(0, "rgba(249, 115, 22, 0.14)");
+    grad.addColorStop(0.5, "rgba(34, 211, 238, 0.06)");
+    grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < 64; i += 1) {
+      const orbitBand = (i % 4) * 34 + 190;
+      const angle = (i / 64) * Math.PI * 2 + effectiveT * (0.14 + (i % 3) * 0.08) + (seed % 97) * 0.02;
+      const px = 400 + Math.cos(angle) * (orbitBand + Math.sin(i * 1.7 + effectiveT) * 14);
+      const py = 264 + Math.sin(angle) * (orbitBand * 0.72 + Math.cos(i * 1.3 + effectiveT) * 10);
+      const tailX = 400 + Math.cos(angle - 0.06) * orbitBand;
+      const tailY = 264 + Math.sin(angle - 0.06) * orbitBand * 0.72;
+
+      ctx.strokeStyle = i % 2 === 0 ? "rgba(253, 186, 116, 0.18)" : "rgba(34, 211, 238, 0.2)";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(px, py, 1.8 + (i % 3) * 0.7, 0, Math.PI * 2);
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      ctx.fillStyle = i % 3 === 0 ? "rgba(249, 115, 22, 0.55)" : "rgba(224, 242, 254, 0.45)";
+      ctx.beginPath();
+      ctx.arc(px, py, 1.3 + (i % 3) * 0.45, 0, Math.PI * 2);
       ctx.fill();
     }
   }, [t, seed, reducedMotion]);
@@ -183,7 +211,10 @@ export const LoaderGallery: React.FC = () => {
       <header className="hdr" data-testid="hdr">
         <div className="hdr-title">
           <span className="badge">#11642 · #02631</span>
-          <h1>KineticOrb LoaderLab</h1>
+          <div className="title-stack">
+            <h1>KineticOrb LoaderLab</h1>
+            <span className="subtitle">{presetObj.subtitle}</span>
+          </div>
         </div>
         <div className="hdr-hud">
           <span data-testid="hud-time">{`t=${t.toFixed(1)}s / ${DURATION_SEC.toFixed(1)}s`}</span>
@@ -211,6 +242,27 @@ export const LoaderGallery: React.FC = () => {
               aria-label="KineticOrb SVG Gooey Atomic Loader"
             >
               <defs>
+                <radialGradient id="stage-glow" cx="50%" cy="49%" r="55%">
+                  <stop offset="0%" stopColor={presetObj.bgInner} />
+                  <stop offset="100%" stopColor={presetObj.bg} />
+                </radialGradient>
+                <radialGradient id="core-corona" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor={presetObj.accentLight} stopOpacity={0.95} />
+                  <stop offset="45%" stopColor={presetObj.accent} stopOpacity={0.42} />
+                  <stop offset="100%" stopColor={presetObj.accent} stopOpacity={0} />
+                </radialGradient>
+                <linearGradient id="arc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor={presetObj.secondary} />
+                  <stop offset="55%" stopColor={presetObj.accent} />
+                  <stop offset="100%" stopColor={presetObj.accentLight} />
+                </linearGradient>
+                <filter id="arc-glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
                 <filter
                   id="kinetic-gooey"
                   data-testid="gooey-filter"
@@ -230,6 +282,8 @@ export const LoaderGallery: React.FC = () => {
                 </filter>
               </defs>
 
+              <rect width={800} height={540} fill="url(#stage-glow)" fillOpacity={0.62} />
+
               <g data-layer="field" visibility={layers.field ? "visible" : "hidden"}>
                 {snap.fieldRings.map((r) => (
                   <circle
@@ -238,9 +292,22 @@ export const LoaderGallery: React.FC = () => {
                     cy={snap.cy}
                     r={r}
                     fill="none"
-                    stroke="#2D2B4C"
+                    stroke={presetObj.secondary}
+                    strokeOpacity={0.16}
                     strokeWidth={1}
-                    strokeDasharray="5 6"
+                    strokeDasharray="4 7"
+                  />
+                ))}
+                {snap.ticks.map((tk, idx) => (
+                  <line
+                    key={idx}
+                    x1={tk.x1}
+                    y1={tk.y1}
+                    x2={tk.x2}
+                    y2={tk.y2}
+                    stroke={tk.lit ? presetObj.accentLight : "#475569"}
+                    strokeWidth={tk.major ? 1.8 : 1}
+                    strokeOpacity={tk.lit ? 0.9 : 0.4}
                   />
                 ))}
                 {snap.orbitEllipses.map((el, idx) => (
@@ -253,13 +320,25 @@ export const LoaderGallery: React.FC = () => {
                     transform={`rotate(${el.tiltDeg} ${snap.cx} ${snap.cy})`}
                     fill="none"
                     stroke={el.color}
-                    strokeOpacity={0.38}
-                    strokeWidth={1.5}
+                    strokeOpacity={0.34}
+                    strokeWidth={1.4}
                   />
                 ))}
               </g>
 
               <g data-layer="gooey-orbits" visibility={layers["gooey-orbits"] ? "visible" : "hidden"}>
+                <circle cx={snap.cx} cy={snap.cy} r={snap.coronaRadius} fill="url(#core-corona)" />
+                {snap.orbiters.map((orb) => (
+                  <path
+                    key={`tr-${orb.id}`}
+                    d={orb.trailPath}
+                    fill="none"
+                    stroke={orb.fill}
+                    strokeWidth={2.4}
+                    strokeOpacity={0.44}
+                    strokeLinecap="round"
+                  />
+                ))}
                 <g filter="url(#kinetic-gooey)">
                   <circle
                     data-core="true"
@@ -279,6 +358,16 @@ export const LoaderGallery: React.FC = () => {
                     />
                   ))}
                 </g>
+                <circle
+                  cx={snap.cx}
+                  cy={snap.cy}
+                  r={Math.max(15, snap.coreRadius * 0.58)}
+                  fill={presetObj.bg}
+                  fillOpacity={0.86}
+                  stroke={presetObj.accentLight}
+                  strokeOpacity={0.7}
+                  strokeWidth={1.5}
+                />
               </g>
 
               <g data-layer="progress-hud" visibility={layers["progress-hud"] ? "visible" : "hidden"}>
@@ -287,8 +376,8 @@ export const LoaderGallery: React.FC = () => {
                   cy={snap.cy}
                   r={PROGRESS_RADIUS}
                   fill="none"
-                  stroke="#282644"
-                  strokeWidth={8}
+                  stroke="#1E1B38"
+                  strokeWidth={7}
                 />
                 <circle
                   data-testid="progress-ring"
@@ -297,13 +386,15 @@ export const LoaderGallery: React.FC = () => {
                   cy={snap.cy}
                   r={PROGRESS_RADIUS}
                   fill="none"
-                  stroke={presetObj.accent}
-                  strokeWidth={8}
+                  stroke="url(#arc-grad)"
+                  strokeWidth={7}
                   strokeLinecap="round"
                   strokeDasharray={snap.dashArray}
                   strokeDashoffset={snap.dashOffset}
+                  filter="url(#arc-glow)"
                   transform={`rotate(-90 ${snap.cx} ${snap.cy})`}
                 />
+                <circle cx={snap.tipX} cy={snap.tipY} r={5.5} fill={presetObj.accentLight} filter="url(#arc-glow)" />
                 <text
                   data-testid="center-pct"
                   x={snap.cx}
@@ -311,14 +402,25 @@ export const LoaderGallery: React.FC = () => {
                   textAnchor="middle"
                   fill="#F8FAFC"
                   fontFamily="monospace"
-                  fontSize="20"
+                  fontSize="18"
                   fontWeight="700"
                 >
                   {`${progress.toFixed(0)}%`}
                 </text>
+                <text
+                  x={snap.cx}
+                  y={510}
+                  textAnchor="middle"
+                  fill="#94A3B8"
+                  fontFamily="monospace"
+                  fontSize="11.5"
+                  letterSpacing="1.6"
+                >
+                  {`KINETICORB · ${presetObj.label.toUpperCase()} · SEED ${seed}`}
+                </text>
               </g>
 
-              {HOTSPOTS.map((hs, idx) => (
+              {HOTSPOTS.map((hs) => (
                 <g
                   key={hs.id}
                   data-testid={hs.id}
@@ -326,23 +428,26 @@ export const LoaderGallery: React.FC = () => {
                   style={{ cursor: "pointer" }}
                   onClick={() => setActiveHotspot(hs.id)}
                 >
-                  <circle
-                    cx={hs.x}
-                    cy={hs.y}
-                    r={12}
-                    fill={activeHotspot === hs.id ? "#F97316" : "#1E1B3A"}
-                    stroke="#22D3EE"
-                    strokeWidth={2}
+                  <rect
+                    x={hs.x - 16}
+                    y={hs.y - 12}
+                    width={92}
+                    height={24}
+                    rx={12}
+                    fill={activeHotspot === hs.id ? "#9A3412" : "#161526"}
+                    stroke={activeHotspot === hs.id ? "#F97316" : "#3D3965"}
+                    strokeWidth={1.2}
                   />
                   <text
-                    x={hs.x}
+                    x={hs.x + 30}
                     y={hs.y + 4}
                     textAnchor="middle"
                     fill="#F8FAFC"
-                    fontSize="11"
-                    fontWeight="700"
+                    fontFamily="monospace"
+                    fontSize="10.5"
+                    fontWeight="600"
                   >
-                    {idx + 1}
+                    {hs.label}
                   </text>
                 </g>
               ))}
