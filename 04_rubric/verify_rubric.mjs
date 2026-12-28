@@ -115,7 +115,7 @@ async function run() {
     const hudT = await page.textContent('[data-testid="hud-time"]');
     const hudL = await page.textContent('[data-testid="hud-layers"]');
     const hudP = await page.textContent('[data-testid="hud-progress"]');
-    rec("V-02", Boolean(hudT && hudL === "Layers: 3 / 3" && hudP === "Progress: 25%" || hudP === "Progress: 50%"), `hud=${hudT}/${hudL}/${hudP}`);
+    rec("V-02", Boolean(hudT && hudL === "Layers: 3 / 3" && /^Progress:\s*\d+%$/.test(hudP ?? "")), `hud=${hudT}/${hudL}/${hudP}`);
 
     const filterAttrs = await page.$eval('[data-testid="gooey-filter"]', (el) => ({
       x: el.getAttribute("x"),

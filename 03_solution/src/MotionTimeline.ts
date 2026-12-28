@@ -45,18 +45,18 @@ export const PROGRESS_CIRCUMFERENCE = Number((2 * Math.PI * PROGRESS_RADIUS).toF
 export const PALETTES: PaletteTheme[] = [
   {
     id: "eclipse",
-    label: "Molten Copper",
-    swatch: "#F97316",
+    label: "Molten Gunmetal",
+    swatch: "#8B532C",
     skyTop: "#0B0C12",
     skyMid: "#171825",
     skyBottom: "#06070B",
-    accent: "#C2410C",
-    accentMid: "#EA580C",
-    accentLight: "#FDBA74",
+    accent: "#282524",
+    accentMid: "#3B312B",
+    accentLight: "#FDE8CF",
     secondary: "#E2E8F0",
-    tertiary: "#F97316",
+    tertiary: "#4E3B30",
     ink: "#E2E8F0",
-    lightTint: "#FFF7ED",
+    lightTint: "#FFFFFF",
   },
   {
     id: "tideline",
@@ -112,13 +112,13 @@ export const PRESETS: PresetConfig[] = [
     subtitle: "MAGNETIC TORUS · COALESCING FERROFLUID",
     bg: "#0B0C12",
     bgInner: "#171825",
-    accent: "#C2410C",
-    accentMid: "#EA580C",
-    accentLight: "#FDBA74",
+    accent: "#282524",
+    accentMid: "#3B312B",
+    accentLight: "#FDE8CF",
     secondary: "#E2E8F0",
-    tertiary: "#F97316",
-    stdDeviation: 9,
-    coreBaseRadius: 48,
+    tertiary: "#4E3B30",
+    stdDeviation: 10.5,
+    coreBaseRadius: 46,
     tiltDegs: [-24, 36, 96],
     phaseLabel: (t) => (t < 1.6 ? "Nucleation" : t < 4.0 ? "Orbit Lock" : t < 6.4 ? "Gooey Merge" : "Plasma Steady"),
   },
@@ -128,13 +128,13 @@ export const PRESETS: PresetConfig[] = [
     subtitle: "SURFACE TENSION · LIQUID ALLOY BRIDGES",
     bg: "#120C18",
     bgInner: "#231430",
-    accent: "#BE123C",
-    accentMid: "#E11D48",
-    accentLight: "#FDA4AF",
+    accent: "#3B1422",
+    accentMid: "#6D233D",
+    accentLight: "#FBCFE8",
     secondary: "#F8FAFC",
-    tertiary: "#FB7185",
+    tertiary: "#9B3654",
     stdDeviation: 11,
-    coreBaseRadius: 52,
+    coreBaseRadius: 54,
     tiltDegs: [-12, 48, 108],
     phaseLabel: (t) => (t < 2.0 ? "Surface Tension" : t < 4.5 ? "Bridge Pinch" : t < 6.8 ? "Coalesce" : "Droplet Hold"),
   },
@@ -144,13 +144,13 @@ export const PRESETS: PresetConfig[] = [
     subtitle: "GIMBAL QUADRATURE · HARMONIC CADENCE",
     bg: "#09131C",
     bgInner: "#102538",
-    accent: "#0369A1",
-    accentMid: "#0EA5E9",
-    accentLight: "#BAE6FD",
+    accent: "#172B40",
+    accentMid: "#2A547A",
+    accentLight: "#DBEAFE",
     secondary: "#F8FAFC",
-    tertiary: "#38BDF8",
-    stdDeviation: 7,
-    coreBaseRadius: 44,
+    tertiary: "#437EB0",
+    stdDeviation: 8.5,
+    coreBaseRadius: 48,
     tiltDegs: [0, 60, 120],
     phaseLabel: (t) => (t < 2.0 ? "Axis Zero" : t < 4.0 ? "Harmonic Sweep" : t < 6.4 ? "Lock Step" : "Calibrated"),
   },
@@ -160,13 +160,13 @@ export const PRESETS: PresetConfig[] = [
     subtitle: "SPIRAL CONTAINMENT · HIGH-FLUX CORE",
     bg: "#150D12",
     bgInner: "#2B1422",
-    accent: "#A21CAF",
-    accentMid: "#C026D3",
-    accentLight: "#F5D0FE",
+    accent: "#2E1640",
+    accentMid: "#552873",
+    accentLight: "#F3E8FF",
     secondary: "#F8FAFC",
-    tertiary: "#E879F9",
-    stdDeviation: 10,
-    coreBaseRadius: 50,
+    tertiary: "#8144AB",
+    stdDeviation: 10.5,
+    coreBaseRadius: 52,
     tiltDegs: [-36, 24, 84],
     phaseLabel: (t) => (t < 1.8 ? "Ignite" : t < 4.2 ? "Vortex Spin" : t < 6.5 ? "Flux Surge" : "Core Peak"),
   },
@@ -228,76 +228,76 @@ export function computeOrbiterPosition(
   presetId: PresetId,
   theme: PaletteTheme,
 ): { x: number; y: number; r: number; fill: string; trailPath: string } {
-  // All 12 orbiters dynamically weave within the cohesive liquid shell (46..106px)
-  // so no detached yellow dots look like isolated "egg yolks".
+  // All 12 orbiters remain coupled inside the continuous liquid metal surface-tension envelope (34..74px)
+  // so no isolated spheres drift detached like stray satellite marbles.
   const seedShift = (seededUnit(seed, 3) - 0.5) * 0.9;
   const u = t / DURATION_SEC;
 
   const sampleAt = (tt: number) => {
     const ut = tt / DURATION_SEC;
-    const baseAngle = (electronIndex / 4) * Math.PI * 2 + seedShift;
+    const baseAngle = (electronIndex / 4) * Math.PI * 2 + seedShift + orbitIndex * 0.58;
 
     if (presetId === "gooey-droplets") {
-      const a = baseAngle + ut * Math.PI * 2 * (orbitIndex === 1 ? -1 : 1) + orbitIndex * 0.52;
-      const wave = 0.5 + 0.5 * Math.sin(ut * Math.PI * 4 + orbitIndex * 2.09);
-      const rOrbit = orbitIndex === 0 ? 48 + wave * 34 : orbitIndex === 1 ? 66 + (1 - wave) * 32 : 84 + wave * 24;
+      const a = baseAngle + ut * Math.PI * 2 * (orbitIndex === 1 ? -1 : 1);
+      const wave = 0.5 + 0.5 * Math.sin(ut * Math.PI * 4 + orbitIndex * 2.09 + electronIndex * 1.1);
+      const rOrbit = orbitIndex === 0 ? 40 + wave * 28 : orbitIndex === 1 ? 52 + (1 - wave) * 28 : 60 + wave * 28;
       return {
         x: Number((cx + Math.cos(a) * rOrbit).toFixed(2)),
         y: Number((cy + Math.sin(a) * rOrbit).toFixed(2)),
         a,
-        prox: 1 - Math.min(1, (rOrbit - 48) / 62),
+        prox: 1 - Math.min(1, (rOrbit - 40) / 50),
       };
     }
 
     if (presetId === "orbit-calibration") {
       const rad = (tiltDeg * Math.PI) / 180;
       const theta = baseAngle + ut * Math.PI * 2 * (orbitIndex === 1 ? -1 : 1);
-      const rx = 74 + orbitIndex * 16;
-      const ry = 54 + orbitIndex * 10;
+      const rx = 56 + orbitIndex * 13;
+      const ry = 42 + orbitIndex * 9;
       const lx = Math.cos(theta) * rx;
       const ly = Math.sin(theta) * ry;
       return {
         x: Number((cx + lx * Math.cos(rad) - ly * Math.sin(rad)).toFixed(2)),
         y: Number((cy + lx * Math.sin(rad) + ly * Math.cos(rad)).toFixed(2)),
         a: theta,
-        prox: 0.5,
+        prox: 0.55,
       };
     }
 
     if (presetId === "plasma-vortex") {
-      const a = baseAngle + orbitIndex * 0.72 + ut * Math.PI * 4 * (1 + orbitIndex * 0.25);
-      const plunge = 46 + 56 * (0.5 - 0.5 * Math.cos(ut * Math.PI * 4 + orbitIndex * 1.1));
+      const a = baseAngle + orbitIndex * 0.35 + ut * Math.PI * 4 * (1 + orbitIndex * 0.25);
+      const plunge = 38 + 46 * (0.5 - 0.5 * Math.cos(ut * Math.PI * 4 + orbitIndex * 1.1 + electronIndex * 0.7));
       return {
         x: Number((cx + Math.cos(a) * plunge).toFixed(2)),
         y: Number((cy + Math.sin(a) * plunge).toFixed(2)),
         a,
-        prox: 1 - Math.min(1, (plunge - 46) / 58),
+        prox: 1 - Math.min(1, (plunge - 38) / 48),
       };
     }
 
-    // Default "atomic-fusion": 3 cohesive counter-precessing molten fluid streams
-    const spin = ut * Math.PI * 2 * (orbitIndex === 1 ? -1 : 1);
-    const a = baseAngle + spin + orbitIndex * (Math.PI / 6);
-    const harmonic = 0.5 + 0.5 * Math.sin(ut * Math.PI * 4 + orbitIndex * 1.7);
-    const rx = orbitIndex === 0 ? 48 + harmonic * 28 : orbitIndex === 1 ? 66 + (1 - harmonic) * 32 : 84 + harmonic * 22;
+    // Default "atomic-fusion": staggered multi-phase streams creating organic asymmetrical ferrofluid surging
+    const spin = ut * Math.PI * 2 * (orbitIndex === 1 ? -1.15 : 1 + orbitIndex * 0.15);
+    const a = baseAngle + spin;
+    const harmonic = 0.5 + 0.5 * Math.sin(ut * Math.PI * 4 + orbitIndex * 1.7 + electronIndex * 1.35);
+    const rx = orbitIndex === 0 ? 40 + harmonic * 28 : orbitIndex === 1 ? 50 + (1 - harmonic) * 28 : 58 + harmonic * 28;
     const ry = orbitIndex === 2 ? rx * 0.92 : rx;
     return {
       x: Number((cx + Math.cos(a) * rx).toFixed(2)),
       y: Number((cy + Math.sin(a) * ry).toFixed(2)),
       a,
-      prox: 1 - Math.min(1, (rx - 48) / 60),
+      prox: 1 - Math.min(1, (rx - 40) / 50),
     };
   };
 
   const head = sampleAt(t);
-  const mid = sampleAt(t - 0.14);
-  const tail = sampleAt(t - 0.28);
+  const mid = sampleAt(t - 0.19);
+  const tail = sampleAt(t - 0.38);
   const trailPath = `M ${tail.x} ${tail.y} Q ${mid.x} ${mid.y} ${head.x} ${head.y}`;
 
-  const baseR = orbitIndex === 0 ? 21 : orbitIndex === 1 ? 16 : 12.5;
-  const r = Number((baseR + head.prox * 4.5 + 1.2 * Math.sin(u * Math.PI * 4 + orbitIndex)).toFixed(2));
+  const baseR = orbitIndex === 0 ? 22 : orbitIndex === 1 ? 18 : 15;
+  const r = Number((baseR + head.prox * 4 + 1.2 * Math.sin(u * Math.PI * 4 + orbitIndex)).toFixed(2));
 
-  // Cohesive warm metallic molten ember palette (no disconnected yellow egg dots)
+  // Rich liquid gunmetal-bronze tone hierarchy so feSpecularLighting chrome highlights pop sharply
   const fill =
     orbitIndex === 0
       ? theme.accentMid

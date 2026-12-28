@@ -56,8 +56,8 @@ const HOTSPOTS = [
     id: "hs1",
     x: 28,
     y: 528,
-    label: "A · GOOEY FILTER",
-    text: "SVG Gooey Filter · feGaussianBlur + feColorMatrix + Smooth Bump Specular（±25% 安全边界，立体液态高光）",
+    label: "A · GOOEY METAL",
+    text: "SVG Gooey Filter · feGaussianBlur + feColorMatrix + feDiffuseLighting + Chrome Specular（±25% 安全边界，无缝液态金属高光）",
   },
   {
     id: "hs2",
@@ -76,9 +76,9 @@ export const LoaderGallery: React.FC = () => {
   const [preset, setPreset] = useState<PresetId>("atomic-fusion");
   const [palette, setPalette] = useState<PaletteId>("eclipse");
   const [seed, setSeed] = useState<number>(203442);
-  const [t, setT] = useState<number>(2.0);
-  const [progress, setProgress] = useState<number>(50);
-  const [syncProgressWithTime, setSyncProgressWithTime] = useState<boolean>(false);
+  const [t, setT] = useState<number>(0.0);
+  const [progress, setProgress] = useState<number>(0);
+  const [syncProgressWithTime, setSyncProgressWithTime] = useState<boolean>(true);
   const [reducedMotion, setReducedMotion] = useState<boolean>(initialReduced);
   const [playing, setPlaying] = useState<boolean>(!initialReduced);
   const [speed, setSpeed] = useState<1 | 2>(1);
@@ -91,6 +91,8 @@ export const LoaderGallery: React.FC = () => {
   const [activeHotspot, setActiveHotspot] = useState<string>(HOTSPOTS[0].id);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const tRef = useRef<number>(t);
+  tRef.current = t;
   const presetObj = useMemo(() => PRESETS.find((p) => p.id === preset) ?? PRESETS[0], [preset]);
   const theme = useMemo(() => resolvePalette(preset, palette), [preset, palette]);
   const snap = useMemo(
@@ -114,15 +116,14 @@ export const LoaderGallery: React.FC = () => {
       const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)) * speed;
       last = now;
       if (dt > 0) {
-        setT((prev) => {
-          const next = prev + dt;
-          const wrapped = next > DURATION_SEC ? next - DURATION_SEC : next;
-          const clamped = Number(wrapped.toFixed(4));
-          if (syncProgressWithTime) {
-            setProgress(Number(((clamped / DURATION_SEC) * 100).toFixed(2)));
-          }
-          return clamped;
-        });
+        const next = tRef.current + dt;
+        const wrapped = next > DURATION_SEC ? next - DURATION_SEC : next;
+        const clamped = Number(wrapped.toFixed(4));
+        tRef.current = clamped;
+        setT(clamped);
+        if (syncProgressWithTime) {
+          setProgress(Number(((clamped / DURATION_SEC) * 100).toFixed(2)));
+        }
       }
       rafId = window.requestAnimationFrame(tick);
     };
@@ -317,23 +318,49 @@ export const LoaderGallery: React.FC = () => {
                   <feColorMatrix
                     in="blur"
                     mode="matrix"
-                    values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"
+                    values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
                     result="goo"
                   />
-                  <feGaussianBlur in="goo" stdDeviation="8.5" result="softBump" />
-                  <feSpecularLighting
-                    in="softBump"
-                    surfaceScale={10}
-                    specularConstant={1.15}
-                    specularExponent={26}
-                    lightingColor={theme.lightTint}
-                    result="spec"
+                  <feGaussianBlur in="goo" stdDeviation="9.5" result="height" />
+                  <feDiffuseLighting
+                    in="height"
+                    surfaceScale={8}
+                    diffuseConstant={0.95}
+                    lightingColor="#E7E5E4"
+                    result="diff"
                   >
-                    <fePointLight x={snap.cx - 85} y={snap.cy - 95} z={170} />
+                    <fePointLight x={snap.cx - 95} y={snap.cy - 105} z={175} />
+                  </feDiffuseLighting>
+                  <feComposite in="blur" in2="goo" operator="atop" result="rawBody" />
+                  <feComposite in="rawBody" in2="diff" operator="arithmetic" k1={1.45} k2={0.28} k3={0} k4={0} result="litBody" />
+                  <feComposite in="litBody" in2="goo" operator="in" result="shadedBody" />
+                  <feSpecularLighting
+                    in="height"
+                    surfaceScale={16}
+                    specularConstant={2.6}
+                    specularExponent={48}
+                    lightingColor="#FFFFFF"
+                    result="keySpec"
+                  >
+                    <fePointLight x={snap.cx - 95} y={snap.cy - 105} z={165} />
                   </feSpecularLighting>
-                  <feComposite in="spec" in2="goo" operator="in" result="litSpec" />
-                  <feComposite in="SourceGraphic" in2="goo" operator="atop" result="body" />
-                  <feComposite in="body" in2="litSpec" operator="arithmetic" k1={0} k2={1} k3={0.65} k4={0} />
+                  <feSpecularLighting
+                    in="height"
+                    surfaceScale={12}
+                    specularConstant={1.25}
+                    specularExponent={22}
+                    lightingColor={theme.accentLight}
+                    result="rimSpec"
+                  >
+                    <fePointLight x={snap.cx + 115} y={snap.cy + 105} z={120} />
+                  </feSpecularLighting>
+                  <feComposite in="keySpec" in2="goo" operator="in" result="clippedKey" />
+                  <feComposite in="rimSpec" in2="goo" operator="in" result="clippedRim" />
+                  <feMerge>
+                    <feMergeNode in="shadedBody" />
+                    <feMergeNode in="clippedRim" />
+                    <feMergeNode in="clippedKey" />
+                  </feMerge>
                 </filter>
               </defs>
 
@@ -407,24 +434,32 @@ export const LoaderGallery: React.FC = () => {
                     fill={theme.accent}
                   />
                   {snap.orbiters.map((orb) => (
-                    <circle
-                      key={orb.id}
-                      data-orbiter-id={orb.id}
-                      cx={orb.cx}
-                      cy={orb.cy}
-                      r={orb.r}
-                      fill={orb.fill}
-                    />
+                    <g key={orb.id}>
+                      <path
+                        d={orb.trailPath}
+                        stroke={orb.fill}
+                        strokeWidth={Number((orb.r * 0.9).toFixed(2))}
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                      <circle
+                        data-orbiter-id={orb.id}
+                        cx={orb.cx}
+                        cy={orb.cy}
+                        r={orb.r}
+                        fill={orb.fill}
+                      />
+                    </g>
                   ))}
                 </g>
                 <circle
                   cx={snap.cx}
                   cy={snap.cy}
-                  r={22}
+                  r={18}
                   fill={theme.skyTop}
-                  fillOpacity={0.72}
+                  fillOpacity={0.28}
                   stroke={theme.accentLight}
-                  strokeOpacity={0.4}
+                  strokeOpacity={0.24}
                   strokeWidth={0.75}
                 />
               </g>
