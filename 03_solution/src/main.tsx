@@ -1,10 +1,9 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { LoaderGallery } from "./LoaderGallery";
+import { LocaleProvider } from "./Locale";
+import { createRoot } from "react-dom/client";
+import { Gallery } from "./LoaderGallery";
 import "./styles.css";
-
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <LoaderGallery />
-  </React.StrictMode>,
+createRoot(document.getElementById("root")!).render(
+  <LocaleProvider>
+    <Gallery />
+  </LocaleProvider>,
 );

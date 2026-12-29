@@ -1,189 +1,300 @@
 {
-  "benchmark": "B1-11642 KineticOrb LoaderLab",
-  "total": 36,
-  "passed": 36,
-  "failed": 0,
-  "all_passed": true,
+  "problem": "02631",
+  "total": 56,
+  "passed": 56,
   "results": [
     {
-      "id": "Q-10",
-      "status": "PASS",
-      "detail": "inputsChecksumMatch=true"
+      "name": "输入稿与规格校验和",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "Q-09",
-      "status": "PASS",
-      "detail": "tscAndViteBuildExit0=true"
+      "name": "离线文件由当前源码重建",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-01",
-      "status": "PASS",
-      "detail": "hdrBg=rgb(18, 17, 29)"
+      "name": "首帧从 0.00 秒开始",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-08",
-      "status": "PASS",
-      "detail": "borderTop=rgb(249, 115, 22)"
+      "name": "主舞台 SVG 坐标",
+      "passed": true,
+      "detail": "0 0 800 540"
     },
     {
-      "id": "V-02",
-      "status": "PASS",
-      "detail": "hud=t=2.1s / 8.0s/Layers: 3 / 3/Progress: 50%"
+      "name": "顶部配色",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-03",
-      "status": "PASS",
-      "detail": "filter={\"x\":\"-25%\",\"y\":\"-25%\",\"w\":\"150%\",\"h\":\"150%\"}"
+      "name": "首 340ms 自动播放超过 0.26s",
+      "passed": true,
+      "detail": 0.357
     },
     {
-      "id": "V-04",
-      "status": "PASS",
-      "detail": "orbiters=12"
+      "name": "播放中热点单击到面板 DOM 更新小于 50ms",
+      "passed": true,
+      "detail": "1.40ms"
     },
     {
-      "id": "Q-02",
-      "status": "PASS",
-      "detail": "orbiters=12"
+      "name": "默认中文，热点说明已翻译",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-05",
-      "status": "PASS",
-      "detail": "hotspots=2"
+      "name": "播放中切换英语，说明更新且时钟继续",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-09",
-      "status": "PASS",
-      "detail": "bookmarks=5"
+      "name": "播放期间舞台不位移",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-12",
-      "status": "PASS",
-      "detail": "hdr=17.86:1, body=17.82:1"
+      "name": "暂停后 SVG 不变",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-10",
-      "status": "PASS",
-      "detail": "1440=1440, 1280=1280"
+      "name": "归零",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-14",
-      "status": "PASS",
-      "detail": "cx:439.06->361.15->320.94->439.06, exact=true"
+      "name": "固定步长 0.1s",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-13",
-      "status": "PASS",
-      "detail": "s203442=361.15, s108=388.25, bg=rgb(18, 12, 24)"
+      "name": "1× 时钟",
+      "passed": true,
+      "detail": "0.991"
     },
     {
-      "id": "Q-05",
-      "status": "PASS",
-      "detail": "C=1055.5751, off0=1055.5751, off50=527.7876, off100=0"
+      "name": "2× 时钟",
+      "passed": true,
+      "detail": "1.984"
     },
     {
-      "id": "Q-03",
-      "status": "PASS",
-      "detail": "first=Phase: Nucleation"
+      "name": "五个时间书签",
+      "passed": true,
+      "detail": [
+        0,
+        1.6,
+        4,
+        6.4,
+        8
+      ]
     },
     {
-      "id": "Q-04",
-      "status": "PASS",
-      "detail": "last=Phase: Plasma Steady, pct=100%"
+      "name": "启动进入 3D 材质视图",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-04",
-      "status": "PASS",
-      "detail": "bmLast=Phase: Plasma Steady"
+      "name": "3D 画面随时间变化且可精确回退",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-05",
-      "status": "PASS",
-      "detail": "Phase: Nucleation->Phase: Plasma Steady"
+      "name": "四个 3D 视图的实际像素不同",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-02",
-      "status": "PASS",
-      "detail": "afterReset=t=0.0s / 8.0s"
+      "name": "切换英文后 3D 画面、暂停状态与进度一致",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-01",
-      "status": "PASS",
-      "detail": "clk600ms_1x=0.6s"
+      "name": "切回中文后 3D 帧不变",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-03",
-      "status": "PASS",
-      "detail": "speed=2x, 1x=0.6s, 2x=1.2s"
+      "name": "PNG 签名及像素尺寸与 3D 画布一致",
+      "passed": true,
+      "detail": [
+        1962,
+        1254
+      ]
     },
     {
-      "id": "F-06",
-      "status": "PASS",
-      "detail": "hs1=SVG Gooey Filter · feGaussianBlur + feColorMatrix + Smooth Bump Specular（±25% 安全边界，立体液态高光）"
+      "name": "三个 3D 图层独立生效并可还原",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-07",
-      "status": "PASS",
-      "detail": "hs2=Progress Ring · R=168 周长映射 stroke-dashoffset（50% 严格等于半圆周长 C/2）"
+      "name": "切至 SVG 保留时间和可见状态",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-08",
-      "status": "PASS",
-      "detail": "l0Hidden=true"
+      "name": "矢量视图切换语言后保持几何与导出模式",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-09",
-      "status": "PASS",
-      "detail": "l1Hidden=true"
+      "name": "2s 回退后 SVG 完全一致",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-10",
-      "status": "PASS",
-      "detail": "l2Hidden=true"
+      "name": "三个种子均改变几何",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-07",
-      "status": "PASS",
-      "detail": "all 3 layers hidden cleanly"
+      "name": "恢复种子可重现",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "Q-06",
-      "status": "PASS",
-      "detail": "hud=Layers: 0 / 3"
+      "name": "四种显示模式",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-11",
-      "status": "PASS",
-      "detail": "file=kineticorb-11642-atomic-fusion.svg, exact=true"
+      "name": "液态滤镜边界",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "Q-07",
-      "status": "PASS",
-      "detail": "bytes=16388, exact=true"
+      "name": "12 颗粒子分布在三条轨道",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-06",
-      "status": "PASS",
-      "detail": "reduced=Reduced: ON"
+      "name": "进度环 0、50、100% 误差小于 0.001px",
+      "passed": true,
+      "detail": [
+        1055.5751316061705,
+        527.7875658030853,
+        0
+      ]
     },
     {
-      "id": "F-12",
-      "status": "PASS",
-      "detail": "playDisabled=true"
+      "name": "手动进度独立于播放时钟",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-11",
-      "status": "PASS",
-      "detail": "mobSW=390/390"
+      "name": "暂停时重新同步立即恢复 50%",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "Q-08",
-      "status": "PASS",
-      "detail": "desk1440=1440, desk1280=1280, mob=390"
+      "name": "大图显示和 Esc 返回",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "Q-01",
-      "status": "PASS",
-      "detail": "consoleErr=0, pageErr=0"
+      "name": "三个图层可全部关闭",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "导出为独立 SVG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "导出保留图层开关",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "导出图层节点等于当前帧",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "减弱动效锁定自动播放",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "减弱动效保留静态书签",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "矢量切回材质可正常渲染",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "1440×900 无横向滚动",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "1280×720 无横向滚动",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "768×1024 无横向滚动",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "320×650 无横向滚动",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "390×844 无横向滚动",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "手机可触控切换英文且无横向溢出",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "手机可切回中文且书签不折行",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "手机触控热点 1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "手机触控热点 2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "系统减弱动效初次打开停在零帧",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "刷新后保留所选语言",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "未启用 WebGL 时使用 SVG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "离线无外部请求",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "浏览器无控制台错误",
+      "passed": true,
+      "detail": []
     }
   ]
 }

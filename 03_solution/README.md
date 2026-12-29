@@ -1,6 +1,5 @@
-# 03_solution — KineticOrb LoaderLab #11642 参考成品
+# 渲染结构
 
-核心模块划分：
-- `src/MotionTimeline.ts`：固定步长时间轴、种子化多轨道运动方程与 `R=168` 弧长映射（`50%` 严格半圆周长）。
-- `src/GooeyFilterSvg.ts`：SVG Gooey 滤镜（`x="-25%" y="-25%" width="150%" height="150%"` 防软渲染裁切）与独立 `.svg` XML 序列化导出器。
-- `src/LoaderGallery.tsx`：Canvas2D 同步粒子背景、主 SVG 舞台、4 套预设、3 图层开关、2 热点检查器与 `prefers-reduced-motion` 无障碍控制。
+Material.tsx 和 gyro.glsl 驱动三轴环的 WebGL 2 材质视图。MotionTimeline.ts 根据时间、预设和种子生成前后轨道坐标、拖尾采样与核心形状。GooeyFilterSvg.tsx 负责滤镜、矢量着色、仪表与画布微粒。LoaderGallery.tsx 维护预设、进度覆盖值和层级。
+
+Locale.tsx 维护界面语言、文档语言和本地偏好。Studio.tsx 维护 8 秒时钟、单步、系统动效偏好与点击即时导出。浏览器端可用 window.__LOADER_DEBUG__.seekMs(2000) 定位，getState() 读取时钟。
